@@ -1,13 +1,38 @@
+# Run:   docker compose --env-file .env.local up --build
+# Watch: docker compose --env-file .env.local up --watch
+
 services:
   server:
     build:
       context: .
-      args:
+      args: # public values, baked into the JS at build time
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
     env_file:
-      - .env.local
-    environment:
-      NODE_ENV: production
+      - .env.local # private values, passed at run time
     ports:
-      - 3000:3000
+      - 3000:3000 # host:container
+    restart: unless-stopped
+
+    develop: # only used with --watch
+      watch:
+        - action: rebuild
+          path: ./app
+        - action: rebuild
+          path: ./components
+        - action: rebuild
+          path: ./hooks
+        - action: rebuild
+          path: ./lib
+        - action: rebuild
+          path: ./types
+        - action: rebuild
+          path: ./data
+        - action: rebuild
+          path: ./public
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+        - action: rebuild
+          path: ./next.config.ts
