@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 import {
@@ -27,6 +27,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/client"; // <- your browser client path
 
 type Theme = "system" | "light" | "dark";
 type SyncInterval = "15" | "30" | "60" | "manual";
@@ -68,6 +69,10 @@ const btnPrimary = `${pressable} ${focusRing} bg-[color:var(--color-accent)] tex
 const btnSecondary = `${pressable} ${focusRing} border border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-text-primary)] shadow-sm hover:bg-[color:var(--color-bg-secondary)] hover:shadow-md`;
 
 const btnDanger = `${pressable} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-error)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-surface)] border border-[color:var(--color-error)] bg-[color:var(--color-surface)] text-[color:var(--color-error)] hover:bg-[color:var(--color-bg-secondary)]`;
+
+// Solid red button. Text uses the page background colour so contrast stays
+// readable in BOTH light mode (white on red) and dark mode (near-black on red).
+const btnDangerSolid = `${pressable} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-error)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-surface)] bg-[color:var(--color-error)] text-[color:var(--color-bg-primary)] shadow-sm hover:opacity-90`;
 
 /* ---------- Small components ---------- */
 
@@ -162,6 +167,96 @@ function useMounted() {
   );
 }
 
+/* ---------- Sign out (inline confirm, browser-side, hard redirect) ---------- */
+
+function SignOutControl() {
+  const supabase = useMemo(() => createClient(), []);
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleConfirm() {
+    if (pending) return;
+
+    setPending(true);
+    setError("");
+
+    // "local" = sign out THIS browser only (not every device the user is on)
+    const { error: signOutError } = await supabase.auth.signOut({
+      scope: "local",
+    });
+
+    if (signOutError) {
+      setError("Couldn't sign you out. Please try again.");
+      setPending(false);
+      return;
+    }
+
+    // Full page load: the browser asks the server for "/" from scratch.
+    // This also wipes every in-memory cache (React Query, SWR, React state),
+    // so the next person never sees this user's data.
+    window.location.assign("/");
+  }
+
+  // Step 1: the normal red button. Clicking it only reveals the confirm row.
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className={`flex w-full items-center justify-between rounded-lg p-3 text-left ${btnDanger}`}>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-bg-tertiary">
+            <LogOut className="h-4 w-4" />
+          </div>
+          <span className="text-sm font-semibold">Sign Out</span>
+        </div>
+
+        <ArrowRight className="h-5 w-5" />
+      </button>
+    );
+  }
+
+  // Step 2: inline confirmation.
+  return (
+    <div
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !pending) setConfirming(false);
+      }}
+      className="space-y-3 rounded-lg border border-[color:var(--color-error)] bg-bg-secondary p-3">
+      <p className="text-sm font-medium text-text-primary">
+        Sign out of Frontpage?
+      </p>
+
+      {error && (
+        <p role="alert" className="text-xs text-error">
+          {error}
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          autoFocus
+          disabled={pending}
+          onClick={() => setConfirming(false)}
+          className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold ${btnSecondary}`}>
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={handleConfirm}
+          disabled={pending}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold ${btnDangerSolid}`}>
+          <LogOut className="h-4 w-4" />
+          {pending ? "Signing out..." : "Yes, sign out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Page ---------- */
 
 export default function SettingsPage() {
@@ -218,14 +313,6 @@ export default function SettingsPage() {
   function handleClearCache() {
     setCacheCleared(true);
     notify("Cache clearing needs to be connected");
-  }
-
-  function handleSignOut() {
-    const confirmed = window.confirm("Are you sure you want to sign out?");
-
-    if (!confirmed) return;
-
-    notify("Connect your Supabase sign-out action here");
   }
 
   const intervalLabels: Record<SyncInterval, string> = {
@@ -557,19 +644,7 @@ export default function SettingsPage() {
         <Divider />
 
         <div className="p-4">
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className={`flex w-full items-center justify-between rounded-lg p-3 text-left ${btnDanger}`}>
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-bg-tertiary">
-                <LogOut className="h-4 w-4" />
-              </div>
-              <span className="text-sm font-semibold">Sign Out</span>
-            </div>
-
-            <ArrowRight className="h-5 w-5" />
-          </button>
+          <SignOutControl />
         </div>
       </SettingsSection>
     </div>
