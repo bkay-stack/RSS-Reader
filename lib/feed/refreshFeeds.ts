@@ -14,27 +14,32 @@ function toFeedId(row: UserFeedRow) {
 }
 
 export async function refreshFeeds(): Promise<RefreshResult> {
+  // 1. Who is calling?
   const supabase = await createClient();
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not signed in" };
 
+  // 2. Which feeds are theirs?
   const { data: rows, error } = await supabase
     .from("user_feeds")
     .select("feed_id")
     .eq("user_id", user.id);
 
-  if (error || !rows) return { error: "Could not load your feeds" };
+  if (error || !rows) {
+    console.error("refreshFeeds: could not load feeds:", error);
+    return { error: "Could not load your feeds" };
+  }
   if (rows.length === 0) return { newCount: 0 };
 
-  const results = await fetchAllFeeds(supabase, rows.map(toFeedId));
-
+  // 3. Fetch and save
   try {
+    const results = await fetchAllFeeds(supabase, rows.map(toFeedId));
     const newCount = await storeFeedItems(createAdminClient(), results);
     return { newCount };
-  } catch {
-    return { error: "Could not save new posts" };
+  } catch (err) {
+    console.error("refreshFeeds failed:", err);
+    return { error: "Could not refresh your feeds" };
   }
 }
