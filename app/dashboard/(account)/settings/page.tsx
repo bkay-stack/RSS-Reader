@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 import {
@@ -27,7 +32,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client"; // <- your browser client path
+import { logout } from "@/app/auth/actions";
 
 type Theme = "system" | "light" | "dark";
 type SyncInterval = "15" | "30" | "60" | "manual";
@@ -167,38 +172,29 @@ function useMounted() {
   );
 }
 
-/* ---------- Sign out (inline confirm, browser-side, hard redirect) ---------- */
+/* ---------- Sign out (inline confirm, server action) ---------- */
 
 function SignOutControl() {
-  const supabase = useMemo(() => createClient(), []);
+  // All hooks first, before any early return
   const [confirming, setConfirming] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
-  async function handleConfirm() {
-    if (pending) return;
-
-    setPending(true);
+  function handleConfirm() {
     setError("");
 
-    // "local" = sign out THIS browser only (not every device the user is on)
-    const { error: signOutError } = await supabase.auth.signOut({
-      scope: "local",
+    startTransition(async () => {
+      const result = await logout(); // success = server redirects
+      if (result?.error) setError(result.error);
     });
-
-    if (signOutError) {
-      setError("Couldn't sign you out. Please try again.");
-      setPending(false);
-      return;
-    }
-
-    // Full page load: the browser asks the server for "/" from scratch.
-    // This also wipes every in-memory cache (React Query, SWR, React state),
-    // so the next person never sees this user's data.
-    window.location.assign("/");
   }
 
-  // Step 1: the normal red button. Clicking it only reveals the confirm row.
+  function handleCancel() {
+    setConfirming(false);
+    setError("");
+  }
+
+  // Step 1: the red button only reveals the confirm box
   if (!confirming) {
     return (
       <button
@@ -217,13 +213,13 @@ function SignOutControl() {
     );
   }
 
-  // Step 2: inline confirmation.
+  // Step 2: inline confirmation
   return (
     <div
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !pending) setConfirming(false);
+        if (event.key === "Escape" && !pending) handleCancel();
       }}
-      className="space-y-3 rounded-lg border border-[color:var(--color-error)] bg-bg-secondary p-3">
+      className="space-y-3 rounded-lg border border-error bg-bg-secondary p-3">
       <p className="text-sm font-medium text-text-primary">
         Sign out of Frontpage?
       </p>
@@ -239,7 +235,7 @@ function SignOutControl() {
           type="button"
           autoFocus
           disabled={pending}
-          onClick={() => setConfirming(false)}
+          onClick={handleCancel}
           className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold ${btnSecondary}`}>
           Cancel
         </button>
