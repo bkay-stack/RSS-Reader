@@ -17,26 +17,40 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # stops a stuck job from burning your free minutes
     # Next.js needs these at BUILD time. Without them `npm run build` can fail.
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: npm # caches the npm downloads
+
       - run: npm ci
+
+      # NEW: saves Next.js's compiled work between runs (the "prep station")
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.[jt]s', '**/*.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-
+
       - run: npm run lint -- --max-warnings=0 # code style and common mistakes
       - run: npm test # run the tests
       - run: npm run build # also checks TypeScript types
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: check
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
       - uses: docker/setup-buildx-action@v3
 
