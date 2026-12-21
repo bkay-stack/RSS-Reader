@@ -42,7 +42,7 @@ export async function storeFeedItems(
         `feed_items upsert failed on batch ${i + 1}/${batches.length}:`,
         error,
       );
-      continue;
+      throw new Error("Could not save new posts");
     }
 
     newCount += data.length;
