@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllFeeds } from "@/lib/feed/fetchAllFeeds";
 import { storeFeedItems } from "@/lib/feed/storeFeedItems";
 
@@ -29,7 +30,11 @@ export async function refreshFeeds(): Promise<RefreshResult> {
   if (rows.length === 0) return { newCount: 0 };
 
   const results = await fetchAllFeeds(supabase, rows.map(toFeedId));
-  const newCount = await storeFeedItems(supabase, results);
 
-  return { newCount };
+  try {
+    const newCount = await storeFeedItems(createAdminClient(), results);
+    return { newCount };
+  } catch {
+    return { error: "Could not save new posts" };
+  }
 }
