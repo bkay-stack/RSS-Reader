@@ -5,16 +5,17 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function logout() {
-  const supabase = await createClient();
+  console.log("SIGN OUT HANDLER RUNNING");
+  const supabase = await createClient(); // drop the await if yours is sync
 
-  // Without a scope, Supabase signs the user out on EVERY device
-  const { error } = await supabase.auth.signOut({ scope: "local" });
+  const { error } = await supabase.auth.signOut();
+  console.log("signOut error:", error);
 
   if (error) {
     console.error("Sign out failed:", error.message);
-    return { error: "Couldn't sign you out. Please try again." };
+    return; // stay on the page if Supabase refused
   }
 
-  revalidatePath("/", "layout");
-  redirect("/");
+  revalidatePath("/", "layout"); // throw away cached server pages
+  redirect("/"); // MUST be outside any try/catch
 }

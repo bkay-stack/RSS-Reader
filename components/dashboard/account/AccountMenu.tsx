@@ -31,8 +31,7 @@ export default function AccountMenu() {
       if (cancelled) return;
 
       const user = data.user;
-      // Check "anonymous" first: their email may be an empty string
-      setAccountLabel(user?.is_anonymous ? "Guest" : (user?.email ?? ""));
+      setAccountLabel(user?.email ?? (user?.is_anonymous ? "Guest" : ""));
     });
 
     return () => {
@@ -80,9 +79,8 @@ export default function AccountMenu() {
       return;
     }
 
-    // Full page load on purpose: wipes every in-memory cache (React Query,
-    // SWR, state) so nothing from the signed-out user is left behind.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional full reload after logout
+    // Full page load: wipes every in-memory cache (React Query, SWR, state)
+    // and can't be intercepted by Next.js routing or caching.
     window.location.assign("/");
   }
 
