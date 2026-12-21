@@ -116,21 +116,21 @@ export default function SignUpForm() {
       {/* Auth error */}
       {authError && (
         <div className="mb-4 p-3 rounded-md bg-error/10 border border-error">
-          <p className="text-xs text-error">{authError}</p>
+          <p role="alert" className="text-xs text-error">{authError}</p>
         </div>
       )}
 
       {/* Success message */}
       {successMessage && (
         <div className="mb-4 p-3 rounded-md bg-success/10 border border-success">
-          <p className="text-xs text-success">{successMessage}</p>
+          <p role="status" className="text-xs text-success">{successMessage}</p>
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         {/* Full name */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
+          <label htmlFor="name" className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
             Full name
           </label>
           <div className="relative">
@@ -140,6 +140,7 @@ export default function SignUpForm() {
             />
             <input
               {...register("name")}
+              id="name"
               type="text"
               placeholder="Your name"
               className="w-full pl-9 pr-4 py-2.5 text-sm border border-border rounded-md bg-bg-primary text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
@@ -152,7 +153,7 @@ export default function SignUpForm() {
 
         {/* Email */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
+          <label htmlFor="email" className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
             Email address
           </label>
           <div className="relative">
@@ -162,6 +163,7 @@ export default function SignUpForm() {
             />
             <input
               {...register("email")}
+              id="email"
               type="email"
               placeholder="you@example.com"
               className="w-full pl-9 pr-4 py-2.5 text-sm border border-border rounded-md bg-bg-primary text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
@@ -174,7 +176,7 @@ export default function SignUpForm() {
 
         {/* Password */}
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
+          <label htmlFor="password" className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
             Password
           </label>
           <div className="relative">
@@ -184,6 +186,7 @@ export default function SignUpForm() {
             />
             <input
               {...register("password")}
+              id="password"
               type={showPassword ? "text" : "password"}
               placeholder="Minimum 8 characters"
               className="w-full pl-9 pr-10 py-2.5 text-sm border border-border rounded-md bg-bg-primary text-text-primary placeholder:text-text-tertiary focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
@@ -191,6 +194,7 @@ export default function SignUpForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-secondary transition-colors">
               {showPassword ? <FiEyeOff size={15} /> : <FiEye size={15} />}
             </button>
