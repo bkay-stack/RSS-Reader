@@ -75,7 +75,7 @@ export default function SignInForm({ linkError }: { linkError?: string }) {
       {/* Auth error */}
       {authError && (
         <div className="mb-4 p-3 rounded-md bg-error/10 border border-error">
-          <p className="text-xs text-error">{authError}</p>
+          <p role="alert" className="text-xs text-error">{authError}</p>
         </div>
       )}
 
