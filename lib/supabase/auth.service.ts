@@ -212,7 +212,7 @@ export const upgradeGuestToAccount = async (
         data: { full_name: input.name },
       },
       {
-        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent("/onboarding")}`,
+        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent("/dashboard")}`,
       },
     );
     if (error) return { data: null, error: error.message };

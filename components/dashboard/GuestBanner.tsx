@@ -1,13 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 
+const SHOW_AFTER_MS = 20_000;
+
 export function GuestBanner({ pendingEmail }: { pendingEmail?: string }) {
+  const [delayOver, setDelayOver] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed) return null;
+  // Let guests look around first, then show the banner.
+  useEffect(() => {
+    const timer = setTimeout(() => setDelayOver(true), SHOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // "Check your email" shows right away, without the delay.
+  if (dismissed || (!delayOver && !pendingEmail)) return null;
 
   return (
     <aside
