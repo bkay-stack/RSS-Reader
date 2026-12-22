@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/shared/theme/theme-provider";
 import ConnectionNotice from "@/components/shared/ConnectionNotice";
+import SavedTextSize from "@/components/shared/SavedTextSize";
 import "./globals.css";
 
 // "optional" stops the text changing size after it is on screen.
@@ -43,6 +44,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}>
       <body className="h-full bg-bg-primary text-text-primary">
+        {/* Not in a <head> tag: hosts like Netlify add to <head>, which breaks hydration. */}
+        <SavedTextSize />
         <ThemeProvider>{children}</ThemeProvider>
         <ConnectionNotice />
       </body>

@@ -103,7 +103,7 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
                       className={`w-2 h-2 rounded-full shrink-0 ${getCategoryDot(category.name)}`}
                       aria-hidden="true"
                     />
-                    <span className="hidden lg:inline">{category.name}</span>
+                    <span className="hidden lg:inline text-left">{category.name}</span>
                   </span>
                   <span className="hidden lg:inline text-xs text-text-tertiary">
                     {formatCount(category.unread)}

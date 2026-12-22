@@ -4,7 +4,7 @@ import { GuestBanner } from "@/components/dashboard/GuestBanner";
 // import FeedHeader from "./FeedHeader";
 // import FeedList from "./FeedList";
 import { getFeedItems } from "./getFeedItems";
-import { getNewItemCount } from "./getNewItemCount";
+import { getLastVisit } from "./getLastVisit";
 import FeedClient from "./FeedClient";
 import EmptyFeed from "./EmptyFeed";
 import TopicsPrompt from "@/components/topics/TopicsPrompt";
@@ -18,10 +18,10 @@ export default async function Feed() {
   const loadedAt = new Date().toISOString();
 
   // Load everything at the same time. The sidebar data includes the unread total.
-  const [user, items, newCount, sidebar, hasChosen] = await Promise.all([
+  const [user, items, lastVisit, sidebar, hasChosen] = await Promise.all([
     requireUser(),
     getFeedItems(supabase),
-    getNewItemCount(supabase),
+    getLastVisit(supabase),
     getSidebarData(),
     hasChosenTopics(supabase),
   ]);
@@ -35,7 +35,7 @@ export default async function Feed() {
       userId={user.id}
       initialItems={items}
       unreadCount={sidebar.totalUnread}
-      newCount={newCount}
+      lastVisit={lastVisit}
       loadedAt={loadedAt}
       emptyState={<EmptyFeed hasTopics={hasTopics} />}>
       {user.is_anonymous && <GuestBanner pendingEmail={user.new_email} />}

@@ -7,14 +7,14 @@ import type { ItemMarks } from "./feedCache";
 const FEED_LIMIT = 24;
 export type SortOrder = "newest" | "oldest";
 
-function unwrap<T>(value: T | T[] | null | undefined): T | undefined {
+export function unwrap<T>(value: T | T[] | null | undefined): T | undefined {
   return Array.isArray(value) ? value[0] : (value ?? undefined);
 }
 
 type Many<T> = T | T[] | null;
 
 // What the database sends back for one article.
-type ArticleRow = {
+export type ArticleRow = {
   id: string;
   title: string;
   excerpt: string | null;
@@ -28,7 +28,7 @@ type ArticleRow = {
   }>;
 };
 
-function toArticleItem(row: ArticleRow, marks: ItemMarks): ArticleItem {
+export function toArticleItem(row: ArticleRow, marks: ItemMarks): ArticleItem {
   const feed = unwrap(row.feeds);
   const userFeed = unwrap(feed?.user_feeds);
   const category = unwrap(userFeed?.categories);

@@ -11,8 +11,8 @@ export async function loadNewItems() {
   refresh();
 }
 
-// The pill's check while the page is open: how many articles arrived after `since`,
-// and the latest list, so it's ready before the click.
+// The pill's check while the page is open: if anything arrived after `since`, the
+// latest list, so it's ready before the click. If not, an empty list.
 // Your security rules already limit feed_items to the user's own feeds.
 export async function getNewItems(since: string) {
   z.iso.datetime().parse(since);
@@ -24,9 +24,7 @@ export async function getNewItems(since: string) {
     .gt("fetched_at", since);
 
   if (error) throw new Error(`new items check failed: ${error.message}`);
-  if (!count) return { count: 0, items: [] };
-
-  return { count, items: await getFeedItems(supabase) };
+  return count ? getFeedItems(supabase) : [];
 }
 
 // Save "now" as the user's last visit; the next visit counts new items from here.
