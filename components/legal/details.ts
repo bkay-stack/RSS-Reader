@@ -4,5 +4,4 @@ export const legalDetails = {
   operator: "[your name or company]",
   contact: "[contact email]",
   minimumAge: "[minimum age]",
-  law: "[country or state]",
 };

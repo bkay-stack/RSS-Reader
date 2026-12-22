@@ -5,7 +5,7 @@ import { legalDetails } from "@/components/legal/details";
 export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
-  const { operator, contact, minimumAge } = legalDetails;
+  const { operator, contact } = legalDetails;
 
   return (
     <LegalPage
@@ -93,14 +93,9 @@ export default function PrivacyPage() {
           {contact} from the address on your account.
         </p>
         <p>
-          Depending on where you live, the law may give you more rights over
-          your information, including the right to complain to your data
-          protection authority.
+          The law where you live may give you other rights too, such as
+          complaining to a data protection authority.
         </p>
-      </LegalSection>
-
-      <LegalSection title="Children">
-        <p>Frontpage isn&apos;t meant for anyone under {minimumAge}.</p>
       </LegalSection>
 
       <LegalSection title="Changes and contact">
