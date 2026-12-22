@@ -11,6 +11,11 @@ const LINK_ERRORS = new Map([
     "confirmation_failed",
     "That email link didn't work or has expired. Try signing in below.",
   ],
+  ["session_failed", "We couldn't sign you in. Please try again."],
+  [
+    "profile_lookup_failed",
+    "We couldn't load your account. Please try signing in again.",
+  ],
 ]);
 
 export default async function SignInPage({

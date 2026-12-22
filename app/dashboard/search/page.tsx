@@ -52,12 +52,10 @@ export default async function SearchPage({
 
     // 3. Extract matching article IDs.
     const ids: string[] = searchRows.map((article) => article.id);
-    console.log("1. rpc rows:", searchRows.length);
 
     if (ids.length > 0) {
       // 4. Fetch complete UI-ready article objects.
       const items = await getFeedItems(supabase, "newest", { ids });
-      console.log("2. after getFeedItems:", items.length);
 
       // 5. Preserve search relevance order.
       const itemsById = new Map<string, ArticleItem>(
