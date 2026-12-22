@@ -8,6 +8,7 @@ const PUBLIC_PATHS = [
   "/auth/reset-password",
   "/auth/callback",
   "/auth/confirm",
+  "/auth/email-change",
 ];
 
 // Supabase stores the session as `sb-<project-ref>-auth-token`, chunked into
