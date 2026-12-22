@@ -8,6 +8,7 @@ on:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 10 # a stuck run fails instead of hanging for hours
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

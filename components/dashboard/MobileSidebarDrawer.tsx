@@ -2,7 +2,7 @@
 
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
-import { Bookmark, Menu, X, FileText, CheckCircle2, Search } from "lucide-react";
+import { Bookmark, Menu, X, FileText, Search } from "lucide-react";
 import Logo from "@/components/branding/logo";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import { formatCount } from "@/lib/formatCount";
@@ -136,11 +136,6 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
             ))}
           </ul>
         </nav>
-
-        <div className="flex items-center gap-2 px-4 py-3 border-t border-border text-xs text-text-secondary font-bold">
-          <CheckCircle2 size={14} className="text-success" />
-          All feeds healthy
-        </div>
       </dialog>
     </>
   );

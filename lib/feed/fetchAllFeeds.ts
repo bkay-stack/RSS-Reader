@@ -13,10 +13,7 @@ export async function fetchAllFeeds(
 
   const { data: feeds, error } = await query;
 
-  if (error || !feeds) {
-    console.error("could not load feeds for fetching:", error);
-    return [];
-  }
+  if (error) throw new Error(`could not load feeds: ${error.message}`);
 
   const fetchPromises = feeds.map(async (feed) => {
     const result = await fetchAndParseFeed(feed.feed_url, {

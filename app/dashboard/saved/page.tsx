@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import EmptyState from "@/components/dashboard/EmptyState";
 import ArticlesPage from "@/components/dashboard/feed/ArticlesPage";
 import { getSavedItems } from "@/components/dashboard/feed/getFeedItems";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Saved" };
 
 export default async function SavedPage() {
   const supabase = await createClient();

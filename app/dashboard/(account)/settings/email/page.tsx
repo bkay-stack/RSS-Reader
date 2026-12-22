@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import PageHeader from "@/components/dashboard/account/PageHeader";
 import EmailSettings from "@/components/dashboard/account/settings/EmailSettings";
 import { requireUser } from "@/lib/supabase/requireUser";
+
+export const metadata: Metadata = { title: "Email address" };
 
 export default async function EmailSettingsPage() {
   const user = await requireUser();

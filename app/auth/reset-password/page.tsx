@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Nav from "@/components/shared/nav/page";
 import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
+
+export const metadata: Metadata = { title: "Reset your password" };
 
 export default function ResetPassword() {
   return (

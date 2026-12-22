@@ -21,9 +21,15 @@ const jetbrainsMono = JetBrains_Mono({
   fallback: ["monospace"],
 });
 
+const title = "Frontpage — Your internet, curated";
+const description =
+  "One beautiful home for every RSS and Atom feed you follow.";
+
+// Pages set their own short title, shown as "Saved · Frontpage".
 export const metadata: Metadata = {
-  title: "Frontpage — Your internet, curated",
-  description: "One beautiful home for every RSS and Atom feed you follow.",
+  title: { default: title, template: "%s · Frontpage" },
+  description,
+  openGraph: { title, description, siteName: "Frontpage", type: "website" },
 };
 
 export default function RootLayout({

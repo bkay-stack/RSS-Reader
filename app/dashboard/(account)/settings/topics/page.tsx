@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import PageHeader from "@/components/dashboard/account/PageHeader";
 import TopicsForm from "@/components/topics/TopicsForm";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedTopics } from "@/lib/topics/getTopics";
+
+export const metadata: Metadata = { title: "Your topics" };
 
 export default async function TopicsPage() {
   const supabase = await createClient();

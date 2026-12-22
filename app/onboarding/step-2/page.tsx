@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import ProgressTracker from "@/components/onboarding/progress-tracker";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "Your feed is ready" };
 
 export default function OnboardingStep2Page() {
   return (
