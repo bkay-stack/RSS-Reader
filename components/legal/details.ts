@@ -2,6 +2,6 @@
 export const legalDetails = {
   updated: "22 December 2026",
   operator: "Mr Zennet",
-  contact: "homoruyi1@gmail.com",
+  contact: "mrzennet@gmail.com",
   minimumAge: "18",
 };
