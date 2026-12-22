@@ -9,11 +9,11 @@ import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ProfilePage() {
-  const user = await requireUser();
   const supabase = await createClient();
 
-  const [stats, { categories }] = await Promise.all([
-    getReadingStats(supabase, user.id),
+  const [user, stats, { categories }] = await Promise.all([
+    requireUser(),
+    getReadingStats(supabase),
     getSidebarData(),
   ]);
 

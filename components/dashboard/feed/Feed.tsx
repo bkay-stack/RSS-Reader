@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
 import { GuestBanner } from "@/components/dashboard/GuestBanner";
 // import FeedHeader from "./FeedHeader";
@@ -12,21 +13,17 @@ import { hasChosenTopics } from "@/lib/topics/getTopics";
 
 export default async function Feed() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return null; // or redirect, depending on your auth flow
 
   // When this list was built; the pill counts articles that arrive after it.
   const loadedAt = new Date().toISOString();
 
   // Load everything at the same time. The sidebar data includes the unread total.
-  const [items, newCount, sidebar, hasChosen] = await Promise.all([
-    getFeedItems(supabase, user.id),
+  const [user, items, newCount, sidebar, hasChosen] = await Promise.all([
+    requireUser(),
+    getFeedItems(supabase),
     getNewItemCount(supabase),
     getSidebarData(),
-    hasChosenTopics(supabase, user.id),
+    hasChosenTopics(supabase),
   ]);
 
   const hasTopics = sidebar.categories.length > 0;

@@ -10,16 +10,14 @@ function unwrap<T>(value: T | T[] | null | undefined): T | undefined {
   return Array.isArray(value) ? value[0] : (value ?? undefined);
 }
 
+// The database's security rules only return the signed-in user's own feeds.
 export async function getFeedItems(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  userId: string,
   sort: SortOrder = "newest",
   options: { ids?: string[] } = {},
 ): Promise<ArticleItem[]> {
-  const base = supabase
-    .from("feed_items")
-    .select(
-      `
+  const base = supabase.from("feed_items").select(
+    `
       id,
       title,
       excerpt,
@@ -30,7 +28,6 @@ export async function getFeedItems(
         site_url,
         user_feeds!inner (
           category_id,
-          user_id,
           categories ( name )
         )
       ),
@@ -39,8 +36,7 @@ export async function getFeedItems(
         is_saved
       )
     `,
-    )
-    .eq("feeds.user_feeds.user_id", userId);
+  );
 
   const { data, error } = options.ids
     ? await base.in("id", options.ids) // search: exactly these posts
