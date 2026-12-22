@@ -8,7 +8,7 @@ import type { ArticleItem } from "./FeedItem";
 
 type NewItemsPillProps = {
   items: ArticleItem[]; // the new articles
-  onShow: () => void; // puts the new articles on the page
+  onShow: () => Promise<void>; // loads the new articles and puts them on the page
 };
 
 // Floats over the feed when there are new articles. Click to jump to them.
@@ -17,19 +17,25 @@ export default function NewItemsPill({ items, onShow }: NewItemsPillProps) {
   // Up to three of the feeds they came from.
   const sources = [...new Set(items.map((item) => item.source.name))].slice(0, 3);
 
-  function handleClick(e: MouseEvent) {
+  async function handleClick(e: MouseEvent) {
     const main = e.currentTarget.closest("main");
 
-    // Update the page now, so the new articles are there to scroll to.
-    flushSync(onShow);
+    // Show the spinner now, so it's there to scroll to.
+    const loading = flushSync(onShow);
 
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     main?.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    main
-      ?.querySelector<HTMLElement>("article a")
-      ?.focus({ preventScroll: true });
+
+    await loading;
+    // The pill had the focus and is gone. If the user hasn't moved on, focus the
+    // first new article.
+    if (document.activeElement === document.body) {
+      main
+        ?.querySelector<HTMLElement>("article a")
+        ?.focus({ preventScroll: true });
+    }
   }
 
   return (
