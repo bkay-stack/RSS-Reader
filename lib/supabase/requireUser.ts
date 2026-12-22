@@ -17,10 +17,13 @@
  *   const user = await requireUser();
  */
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "./server";
 
-export async function requireUser() {
+// Asks Supabase once per request, so the layout and the page share the answer.
+// cache() forgets it after each request, so users never see each other's.
+export const requireUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -29,4 +32,4 @@ export async function requireUser() {
   if (!user) redirect("/");
 
   return user;
-}
+});

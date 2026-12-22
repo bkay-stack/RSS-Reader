@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileText, CheckCircle2 } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
-import { getSourceColor } from "@/lib/getSourceColor";
+import SourceIcon from "@/components/dashboard/SourceIcon";
 import { formatCount } from "@/lib/formatCount";
 import type { SidebarData } from "./getSidebarData";
 
@@ -97,11 +97,10 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
                         className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-text-secondary">
                         <span className="flex items-center gap-2 min-w-0">
                           {/* Letter icon, same colors as the article list */}
-                          <span
-                            aria-hidden="true"
-                            className={`w-4 h-4 rounded-sm flex items-center justify-center text-[10px] font-semibold text-white shrink-0 ${getSourceColor(feed.name)}`}>
-                            {feed.name.charAt(0)}
-                          </span>
+                          <SourceIcon
+                            name={feed.name}
+                            className="w-4 h-4 rounded-sm text-[10px]"
+                          />
                           <span className="truncate">{feed.name}</span>
                         </span>
                         <span className="text-text-tertiary shrink-0">

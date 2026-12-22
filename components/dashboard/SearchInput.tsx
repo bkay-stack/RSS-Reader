@@ -79,8 +79,9 @@ export default function SearchInput({
         onChange={onChange}
         maxLength={100}
         placeholder="Search articles..."
+        aria-label="Search articles"
         aria-busy={pending}
-        className="bg-transparent outline-none placeholder:text-text-tertiary text-text-primary w-40"
+        className="bg-transparent outline-none placeholder:text-text-tertiary text-text-primary w-full min-w-0 md:w-40"
       />
     </form>
   );

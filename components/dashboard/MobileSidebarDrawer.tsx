@@ -1,53 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
-import { Menu, X, FileText, CheckCircle2 } from "lucide-react";
+import { Menu, X, FileText, CheckCircle2, Search } from "lucide-react";
 import Logo from "@/components/branding/logo";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import { formatCount } from "@/lib/formatCount";
+import { navLinks } from "./navLinks";
 import type { SidebarData } from "./getSidebarData";
 
+const linkClass =
+  "flex items-center justify-between px-3 py-2 rounded text-sm text-text-secondary hover:bg-accent-subtle";
+
+// "All Items" already opens the feed, so the menu lists the other pages.
+const otherPages = navLinks.filter(({ href }) => href !== "/dashboard");
+
 export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
-  const [isOpen, setIsOpen] = useState(false);
+  // A <dialog> closes on Escape and keeps the keyboard inside while it's open.
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  function openMenu() {
+    dialogRef.current?.showModal();
+  }
+
+  function closeMenu() {
+    dialogRef.current?.close();
+  }
+
+  // The dark area around the menu counts as the dialog itself.
+  function handleDialogClick(e: MouseEvent) {
+    if (e.target === e.currentTarget) closeMenu();
+  }
 
   return (
     <>
       {/* Trigger — only visible below md: */}
       <button
-        onClick={() => setIsOpen(true)}
+        type="button"
+        onClick={openMenu}
         className="md:hidden p-2 rounded hover:bg-accent-subtle"
+        aria-haspopup="dialog"
         aria-label="Open navigation menu">
         <Menu size={20} />
       </button>
 
-      {/* Backdrop */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-40 md:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      {/* Drawer */}
-      <aside
-        className={`fixed top-0 left-0 h-screen w-64 bg-bg-secondary border-r border-border z-50 transform transition-transform md:hidden ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}>
+      <dialog
+        ref={dialogRef}
+        onClick={handleDialogClick}
+        aria-label="Navigation menu"
+        className="m-0 h-dvh max-h-none w-64 max-w-[85vw] -translate-x-full flex-col border-r border-border bg-bg-secondary text-text-primary transition-all transition-discrete backdrop:bg-black/40 open:flex open:translate-x-0 starting:open:-translate-x-full motion-reduce:transition-none">
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <Logo />
-          <button onClick={() => setIsOpen(false)} aria-label="Close menu">
+          <button
+            type="button"
+            onClick={closeMenu}
+            aria-label="Close menu"
+            className="-mr-2 p-2 rounded hover:bg-accent-subtle">
             <X size={20} />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-4">
+        <nav className="flex-1 min-h-0 overflow-y-auto p-4">
           <ul className="flex flex-col gap-1">
             <li>
               <Link
                 href="/dashboard"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded text-sm text-text-secondary hover:bg-accent-subtle">
+                onClick={closeMenu}
+                className={linkClass}>
                 <span className="flex items-center gap-2">
                   <FileText size={16} />
                   All Items
@@ -57,6 +76,28 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
                 </span>
               </Link>
             </li>
+            <li>
+              {/* The search page has its own search box on phones. */}
+              <Link
+                href="/dashboard/search"
+                onClick={closeMenu}
+                className={linkClass}>
+                <span className="flex items-center gap-2">
+                  <Search size={16} />
+                  Search
+                </span>
+              </Link>
+            </li>
+            {otherPages.map(({ href, label, icon: Icon }) => (
+              <li key={href}>
+                <Link href={href} onClick={closeMenu} className={linkClass}>
+                  <span className="flex items-center gap-2">
+                    <Icon size={16} />
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
 
           <p className="px-3 mt-6 mb-2 text-xs font-medium uppercase tracking-wide text-text-tertiary">
@@ -67,8 +108,8 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
               <li key={id}>
                 <Link
                   href={`/dashboard?category=${id}`}
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-between px-3 py-2 rounded text-sm text-text-secondary hover:bg-accent-subtle">
+                  onClick={closeMenu}
+                  className={linkClass}>
                   <span className="flex items-center gap-2">
                     <span
                       className={`w-2 h-2 rounded-full ${getCategoryDot(name)}`}
@@ -86,7 +127,7 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
           <CheckCircle2 size={14} className="text-success" />
           All feeds healthy
         </div>
-      </aside>
+      </dialog>
     </>
   );
 }

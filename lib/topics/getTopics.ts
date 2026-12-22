@@ -2,15 +2,11 @@ import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
+// The database's security rules only return the signed-in user's own rows.
+
 // Names of the topics the user has now.
-export async function getSelectedTopics(
-  supabase: Supabase,
-  userId: string,
-): Promise<string[]> {
-  const { data, error } = await supabase
-    .from("categories")
-    .select("name")
-    .eq("user_id", userId);
+export async function getSelectedTopics(supabase: Supabase): Promise<string[]> {
+  const { data, error } = await supabase.from("categories").select("name");
 
   // Stop here: an empty picker could make them remove topics by mistake.
   if (error) throw new Error(`topics fetch failed: ${error.message}`);
@@ -18,14 +14,10 @@ export async function getSelectedTopics(
 }
 
 // Has the user picked topics themselves? Guests' sample topics don't count.
-export async function hasChosenTopics(
-  supabase: Supabase,
-  userId: string,
-): Promise<boolean> {
+export async function hasChosenTopics(supabase: Supabase): Promise<boolean> {
   const { data, error } = await supabase
     .from("user_preferences")
     .select("onboarding_completed_at")
-    .eq("user_id", userId)
     .maybeSingle();
 
   if (error) {

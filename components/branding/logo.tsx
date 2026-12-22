@@ -11,7 +11,7 @@ export default function Logo() {
         </div>
 
         {/* Application name */}
-        <span className="text-base font-semibold text-text-primary">
+        <span className="text-base font-semibold text-text-primary @max-xs:sr-only">
           Frontpage
         </span>
       </div>

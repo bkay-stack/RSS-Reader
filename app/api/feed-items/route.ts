@@ -7,16 +7,18 @@ export async function GET(request: Request) {
   const sort = param === "oldest" ? "oldest" : "newest";
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   try {
-    const items = await getFeedItems(supabase, user.id, sort);
+    // Check the user and load the posts at the same time.
+    const [{ data }, items] = await Promise.all([
+      supabase.auth.getUser(),
+      getFeedItems(supabase, sort),
+    ]);
+
+    if (!data.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     return NextResponse.json({ items });
   } catch {
     return NextResponse.json(

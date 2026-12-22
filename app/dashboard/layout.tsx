@@ -11,8 +11,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   // Real auth gate — the proxy alone can be skipped (see requireUser).
-  const user = await requireUser();
-  const sidebar = await getSidebarData();
+  // The sidebar loads at the same time; it can only ever return the user's own rows.
+  const [user, sidebar] = await Promise.all([requireUser(), getSidebarData()]);
 
   return (
     <Providers>

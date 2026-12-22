@@ -5,9 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 import { getSelectedTopics } from "@/lib/topics/getTopics";
 
 export default async function OnboardingStep1Page() {
-  const user = await requireUser();
   const supabase = await createClient();
-  const selected = await getSelectedTopics(supabase, user.id);
+  const [selected] = await Promise.all([
+    getSelectedTopics(supabase),
+    requireUser(),
+  ]);
 
   return (
     <>

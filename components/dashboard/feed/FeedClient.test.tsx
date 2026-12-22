@@ -2,9 +2,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import FeedClient from "./FeedClient";
 import type { ArticleItem } from "./FeedItem";
+import { getNewItems, loadNewItems } from "@/lib/feed/lastVisit";
 import { markAllRead, setItemRead } from "@/lib/feed/readState";
 
 vi.mock("@/lib/feed/readState", () => ({
@@ -12,7 +13,7 @@ vi.mock("@/lib/feed/readState", () => ({
   setItemRead: vi.fn(),
 }));
 vi.mock("@/lib/feed/lastVisit", () => ({
-  countNewSince: vi.fn(async () => 0),
+  getNewItems: vi.fn(async () => ({ count: 0, items: [] })),
   loadNewItems: vi.fn(async () => {}),
   recordVisit: vi.fn(async () => {}),
 }));
@@ -25,6 +26,7 @@ function article(id: string, isRead = false): ArticleItem {
     excerpt: "",
     url: "https://example.com",
     publishedAt: null,
+    fetchedAt: "2026-01-01T00:00:00+00:00",
     source: { name: "Feed", siteUrl: "" },
     category: "Design",
     isRead,
@@ -63,6 +65,21 @@ function slowSave() {
   });
   return { save, finish: () => act(async () => finish()) };
 }
+
+// The browser's "is it on screen?" check, answered by hand.
+let scrollTo: (place: "top" | "down") => void;
+beforeEach(() => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(report: (entries: { isIntersecting: boolean }[]) => void) {
+        scrollTo = (place) => act(() => report([{ isIntersecting: place === "top" }]));
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -120,20 +137,64 @@ test("mark all read clears every dot before the save finishes", async () => {
   await finish();
 });
 
-test("the new items pill switches to newest and focuses the first article", async () => {
-  vi.useFakeTimers();
+test("the new items pill switches to newest and focuses the first article at once", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [article("9")] })));
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   Element.prototype.scrollTo = vi.fn();
   setup({ newCount: 1 });
 
-  fireEvent.click(screen.getByRole("button", { name: /Sorted by newest/ }));
-  await act(() => vi.advanceTimersByTimeAsync(100));
-  expect(screen.getByText("Article 9")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /Sorted by newest/ }));
+  await screen.findByText("Article 9");
 
-  fireEvent.click(screen.getByRole("button", { name: /1 new item/ }));
-  await act(() => vi.advanceTimersByTimeAsync(5000));
-  expect(screen.queryByText(/new item/)).not.toBeInTheDocument();
+  // Newest is one click away, so the pill shows even at the top of "oldest".
+  // No waiting: these articles are already in the list.
+  fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Sorted by newest/ })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Article 1/ })).toHaveFocus();
+  expect(loadNewItems).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["keeps them once the server is done", true],
+  ["brings the pill back if the server fails", false],
+])("shows articles that arrive later before the server answers, and %s", async (_, works) => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  Element.prototype.scrollTo = vi.fn();
+  const latest = [article("3"), article("1"), article("2")];
+  vi.mocked(getNewItems).mockResolvedValue({ count: 1, items: latest });
+  let answer = () => {};
+  vi.mocked(loadNewItems).mockReturnValue(
+    new Promise((resolve, reject) => {
+      answer = works ? resolve : () => reject(new Error("offline"));
+    }),
+  );
+  const { serverSends } = setup();
+
+  await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 100));
+  expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus();
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+
+  await act(async () => answer());
+  if (works) {
+    serverSends(latest);
+    expect(screen.getByText("Article 3")).toBeInTheDocument();
+  } else {
+    expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "1 new article" })).toBeInTheDocument();
+  }
+});
+
+test("hides the pill at the top, where the new articles are already in view", () => {
+  setup({ newCount: 2 });
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+  scrollTo("down");
+  expect(screen.getByRole("button", { name: "2 new articles" })).toBeInTheDocument();
+  scrollTo("top");
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
 });

@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  useSyncExternalStore,
-  useTransition,
-} from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 import {
@@ -13,7 +8,6 @@ import {
   ArrowRight,
   AtSign,
   BookOpen,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Cloud,
@@ -34,7 +28,6 @@ import {
 import Link from "next/link";
 import { logout } from "@/app/auth/actions";
 
-type Theme = "system" | "light" | "dark";
 type SyncInterval = "15" | "30" | "60" | "manual";
 
 type SettingsSectionProps = {
@@ -54,7 +47,6 @@ type SettingRowProps = {
   icon: ReactNode;
   title: string;
   description: string;
-  onClick?: () => void;
   href?: string; // makes the row a link
   trailing?: ReactNode;
 };
@@ -133,7 +125,6 @@ function SettingRow({
   icon,
   title,
   description,
-  onClick,
   href,
   trailing,
 }: SettingRowProps) {
@@ -167,7 +158,7 @@ function SettingRow({
   }
 
   return (
-    <button type="button" onClick={onClick} className={rowClass}>
+    <button type="button" className={rowClass}>
       {content}
     </button>
   );
@@ -287,26 +278,6 @@ export default function SettingsPage() {
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
-  const [toast, setToast] = useState("");
-
-  useEffect(() => {
-    if (!toast) return;
-
-    const timeout = window.setTimeout(() => {
-      setToast("");
-    }, 2200);
-
-    return () => window.clearTimeout(timeout);
-  }, [toast]);
-
-  function notify(message: string) {
-    setToast(message);
-  }
-
-  function handleThemeChange(value: Theme) {
-    setTheme(value);
-    notify(`${value.charAt(0).toUpperCase()}${value.slice(1)} theme selected`);
-  }
 
   function handleFontSizeChange(value: number) {
     setFontSize(value);
@@ -314,16 +285,10 @@ export default function SettingsPage() {
 
   function handleSync() {
     setIsSyncing(true);
-    notify("Sync integration is not connected yet");
 
     window.setTimeout(() => {
       setIsSyncing(false);
     }, 900);
-  }
-
-  function handleClearCache() {
-    setCacheCleared(true);
-    notify("Cache clearing needs to be connected");
   }
 
   const intervalLabels: Record<SyncInterval, string> = {
@@ -362,16 +327,6 @@ export default function SettingsPage() {
           <UserRound className="h-4 w-4" />
         </Link>
       </header>
-
-      {/* Toast */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed left-1/2 top-5 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-text-primary px-4 py-2 text-sm text-surface shadow-lg">
-          <CheckCircle2 className="h-4 w-4 text-success" />
-          {toast}
-        </div>
-      )}
 
       {/* Sync status */}
       <section
@@ -432,7 +387,7 @@ export default function SettingsPage() {
                   key={option.value}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => handleThemeChange(option.value)}
+                  onClick={() => setTheme(option.value)}
                   className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-2 text-xs font-semibold ${pressable} ${focusRing} ${
                     isActive
                       ? "bg-accent text-white shadow-md"
@@ -558,7 +513,6 @@ export default function SettingsPage() {
           icon={<Import className="h-4 w-4" />}
           title="OPML Import / Export"
           description="Import or back up your feed subscriptions"
-          onClick={() => notify("Connect your OPML workflow here")}
         />
 
         <Divider />
@@ -583,7 +537,7 @@ export default function SettingsPage() {
 
           <button
             type="button"
-            onClick={handleClearCache}
+            onClick={() => setCacheCleared(true)}
             className={`rounded-full px-4 py-1.5 text-xs font-semibold ${btnSecondary}`}>
             Clear cache
           </button>
