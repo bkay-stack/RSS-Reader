@@ -1,5 +1,9 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
+import {
+  EMAIL_CHANGE_PATH,
+  confirmEmailChange,
+} from "@/lib/auth/emailChange";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/validation/safeNextPath";
 
@@ -12,6 +16,14 @@ export async function GET(request: NextRequest) {
   const requestedNext = searchParams.get("next");
 
   const supabase = await createClient();
+
+  // Email changes can need two links, so they get their own result page.
+  if (requestedNext === EMAIL_CHANGE_PATH) {
+    const status = await confirmEmailChange(supabase, searchParams);
+    return NextResponse.redirect(
+      `${origin}${EMAIL_CHANGE_PATH}?status=${status}`,
+    );
+  }
 
   let ok = false;
   let reason = "no code or token_hash in the link";

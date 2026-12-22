@@ -640,7 +640,7 @@ export default function SettingsPage() {
           icon={<AtSign className="h-4 w-4" />}
           title="Email Address"
           description="Manage your account email"
-          onClick={() => notify("Connect email management here")}
+          href="/dashboard/settings/email"
         />
 
         <Divider />
@@ -649,7 +649,7 @@ export default function SettingsPage() {
           icon={<LockKeyhole className="h-4 w-4" />}
           title="Change Password"
           description="Manage your account password"
-          onClick={() => notify("Connect your password reset flow here")}
+          href="/dashboard/settings/password"
         />
 
         <Divider />
