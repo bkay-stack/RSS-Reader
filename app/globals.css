@@ -108,6 +108,32 @@
   --container-page: 80rem;
 }
 
+/* All text follows the Font Size setting (see lib/textSize.ts).
+   These replace the sizes in tokens.css; at 13, the default, nothing changes.
+   - The smallest text grows but never shrinks, so it stays readable.
+   - Headings are already big, so they change half as much. */
+:root {
+  --text-scale: calc(var(--text-size, 13) / 13);
+  --heading-scale: calc((1 + var(--text-scale)) / 2);
+
+  --text-xs: calc(0.6875rem * max(1, var(--text-scale)));
+  --text-sm: calc(0.8125rem * var(--text-scale));
+  --text-base: calc(1rem * var(--text-scale));
+  --text-lg: calc(1.25rem * var(--heading-scale));
+  --text-xl: calc(1.5625rem * var(--heading-scale));
+  --text-2xl: calc(1.9375rem * var(--heading-scale));
+  --text-3xl: calc(2.4375rem * var(--heading-scale));
+  --text-4xl: calc(2.25rem * var(--heading-scale));
+  --text-5xl: calc(3rem * var(--heading-scale));
+}
+
+/* Text without a text-* class */
+@layer base {
+  body {
+    font-size: var(--text-base);
+  }
+}
+
 /* Tailwind v4 dropped the hand cursor on buttons — bring it back. */
 @layer base {
   button:not(:disabled),

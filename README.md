@@ -24,7 +24,7 @@ It comes with 19 sources in five topics: Frontend, Design, Backend & DevOps, Gen
 - **Search.** Find articles by title or summary, with results as you type.
 - **See what's new.** A small button appears when new articles arrive.
 - **Try it first.** Guests can sign up later with email or Google and keep their sources and saved articles.
-- **Read comfortably.** There are light and dark themes, a phone layout, and a notice when you go offline.
+- **Read comfortably.** There are light and dark themes, an adjustable text size, a phone layout, and a notice when you go offline.
 
 You can sign up with email, Google or GitHub.
 
@@ -185,7 +185,7 @@ Every pull request is linted, tested and built, including the Docker image. The 
 ## Not finished yet
 
 - You can only follow the built-in sources. Adding your own feed address and importing or exporting OPML aren't available.
-- Some Settings options are placeholders and don't change anything: font size, reading switches, Cloud sync, sync interval, offline cache, and digest notifications.
+- Some Settings options are placeholders and don't change anything: reading switches, Cloud sync, sync interval, offline cache, and digest notifications.
 - The feed shows the 24 newest or oldest articles, and search shows the 20 best matches. There is no "load more".
 - The list, card or compact choice resets when you reload the page.
 - Guests who sign in with GitHub start with a new account, without what they saved as a guest.

@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { logout } from "@/app/auth/actions";
+import FontSizeSetting from "@/components/dashboard/account/settings/FontSizeSetting";
 
 type SyncInterval = "15" | "30" | "60" | "manual";
 
@@ -264,7 +265,6 @@ function SignOutControl() {
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
-  const [fontSize, setFontSize] = useState(14);
 
   const [markAsRead, setMarkAsRead] = useState(true);
   const [showExcerpts, setShowExcerpts] = useState(true);
@@ -278,10 +278,6 @@ export default function SettingsPage() {
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
-
-  function handleFontSizeChange(value: number) {
-    setFontSize(value);
-  }
 
   function handleSync() {
     setIsSyncing(true);
@@ -323,7 +319,7 @@ export default function SettingsPage() {
         <Link
           href="/dashboard/profile"
           aria-label="Profile"
-          className={`flex h-9 w-9 items-center justify-center rounded-full ${btnPrimary}`}>
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${btnPrimary}`}>
           <UserRound className="h-4 w-4" />
         </Link>
       </header>
@@ -403,40 +399,7 @@ export default function SettingsPage() {
 
         <Divider />
 
-        {/* Font size */}
-        <div className="space-y-3 p-4">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-text-primary">Font Size</p>
-            <span className="rounded bg-accent-subtle px-2 py-1 text-xs font-medium text-accent">
-              {fontSize}px Regular
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-text-secondary">A-</span>
-
-            <input
-              type="range"
-              min="12"
-              max="20"
-              step="1"
-              value={fontSize}
-              onChange={(event) =>
-                handleFontSizeChange(Number(event.target.value))
-              }
-              aria-label="Font size"
-              className={`h-1.5 w-full cursor-pointer accent-accent ${focusRing}`}
-            />
-
-            <span className="text-lg font-bold text-text-secondary">A+</span>
-          </div>
-
-          <div
-            className="rounded-lg bg-bg-secondary p-3 text-text-primary"
-            style={{ fontSize: `${fontSize}px` }}>
-            Quick brown fox skips over long RSS feeds effortlessly.
-          </div>
-        </div>
+        <FontSizeSetting />
 
         <Divider />
 

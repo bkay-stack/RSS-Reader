@@ -67,7 +67,7 @@ export default function FeedItem({ item, view }: FeedItemProps) {
       {/* Zone 2: source icon */}
       <SourceIcon
         name={item.source.name}
-        className="w-5 h-5 sm:w-6 sm:h-6 rounded text-xs"
+        className="w-5 h-5 sm:w-6 sm:h-6 rounded text-[0.6875rem]"
       />
 
       {/* Zone 3: content column */}
