@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Nav from "@/components/shared/nav/page";
 import SignUpForm from "@/components/auth/SignUpForm";
+
+export const metadata: Metadata = { title: "Create your account" };
 
 export default function SignUpPage() {
   return (

@@ -22,6 +22,9 @@ async function run() {
     );
   }
 
+  // Every feed failed, so fail the job and let GitHub email us.
+  if (totalItems === 0) throw new Error("no articles from any feed");
+
   console.log("storing in database...");
   await storeFeedItems(supabase, results);
   console.log("done");

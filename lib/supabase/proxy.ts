@@ -1,15 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Paths reachable without a session. Everything else redirects home.
-const PUBLIC_PATHS = [
-  "/auth/sign-in",
-  "/auth/sign-up",
-  "/auth/reset-password",
-  "/auth/callback",
-  "/auth/confirm",
-  "/auth/email-change",
-];
+// Paths that need a session. Without one, they redirect home.
+const PROTECTED_PATHS = ["/dashboard", "/onboarding", "/auth/update-password"];
 
 // Supabase stores the session as `sb-<project-ref>-auth-token`, chunked into
 // `.0`/`.1` suffixes when it's large. We only check that one exists — parsing it
@@ -20,8 +13,10 @@ function hasAuthCookie(request: NextRequest): boolean {
     .some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
 }
 
-function isPublicPath(pathname: string): boolean {
-  return pathname === "/" || PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  );
 }
 
 // The session check is a network round trip to Supabase. If it hangs, the whole
@@ -35,7 +30,7 @@ export async function updateSession(request: NextRequest) {
   // No cookie means definitely signed out — decide locally and skip the network
   // call entirely. This is most traffic on a cold visit.
   if (!hasAuthCookie(request)) {
-    if (!isPublicPath(request.nextUrl.pathname)) {
+    if (isProtectedPath(request.nextUrl.pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = "/";
       return NextResponse.redirect(url);
@@ -82,7 +77,7 @@ export async function updateSession(request: NextRequest) {
 
   const user = result.data?.claims;
 
-  if (!user && !isPublicPath(request.nextUrl.pathname)) {
+  if (!user && isProtectedPath(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

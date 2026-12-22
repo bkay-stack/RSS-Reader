@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bookmark, FileText, CheckCircle2 } from "lucide-react";
+import { Bookmark, FileText } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import { formatCount } from "@/lib/formatCount";
@@ -76,9 +76,10 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
               </li>
             );
           })}
-
-          <div className="border-t border-border w-7/8 mt-(--space-4) mx-auto"></div>
         </ul>
+
+        {/* Line between the pages and the categories */}
+        <div className="border-t border-border w-7/8 mt-(--space-4) mx-auto" />
 
         {/* Categories */}
 
@@ -135,15 +136,8 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
               </li>
             );
           })}
-
-          <div className="border-t border-border w-7/8 mt-(--space-4) mx-auto"></div>
         </ul>
       </nav>
-
-      <div className="flex items-center gap-2 px-4 py-3 border-t border-border text-xs text-text-secondary font-bold shrink-0">
-        <CheckCircle2 size={14} className="text-success" aria-hidden="true" />
-        <span className="hidden lg:inline">All feeds healthy</span>
-      </div>
     </aside>
   );
 }

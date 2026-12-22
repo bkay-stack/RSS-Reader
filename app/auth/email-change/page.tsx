@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import EmailChangeResult from "@/components/auth/EmailChangeResult";
 import Nav from "@/components/shared/nav/page";
+
+export const metadata: Metadata = { title: "Email change" };
 
 // Public: the link may open in a browser that isn't signed in.
 export default async function EmailChangePage({

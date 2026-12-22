@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import ProgressTracker from "@/components/onboarding/progress-tracker";
 import OnboardingTopics from "@/components/onboarding/OnboardingTopics";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedTopics } from "@/lib/topics/getTopics";
+
+export const metadata: Metadata = { title: "Pick your topics" };
 
 export default async function OnboardingStep1Page() {
   const supabase = await createClient();
