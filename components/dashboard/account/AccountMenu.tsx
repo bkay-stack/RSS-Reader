@@ -3,16 +3,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { UserRound, Settings, LogOut, ChevronDown } from "lucide-react";
-import { createClient } from "@/lib/supabase/client"; // <- your browser client path
+import { createClient } from "@/lib/supabase/client";
+import type { Account } from "@/lib/account/getAccount";
 
-export default function AccountMenu() {
+export default function AccountMenu({ account }: { account: Account }) {
   const supabase = useMemo(() => createClient(), []);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState("");
-  const [accountLabel, setAccountLabel] = useState("");
 
   function toggleMenu() {
     setIsOpen((prev) => !prev);
@@ -22,23 +22,6 @@ export default function AccountMenu() {
     setIsOpen(false);
     setError("");
   }
-
-  // Show the real email (or "Guest" for anonymous users) instead of a placeholder
-  useEffect(() => {
-    let cancelled = false;
-
-    supabase.auth.getUser().then(({ data }) => {
-      if (cancelled) return;
-
-      const user = data.user;
-      // Check "anonymous" first: their email may be an empty string
-      setAccountLabel(user?.is_anonymous ? "Guest" : (user?.email ?? ""));
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase]);
 
   // Close on outside click and on Escape (only while the menu is open)
   useEffect(() => {
@@ -112,11 +95,13 @@ export default function AccountMenu() {
         <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border border-border bg-surface p-2 shadow-lg">
           {/* Account information */}
           <div className="border-b border-border px-3 py-3">
-            <p className="text-sm font-medium text-text-primary">My Account</p>
+            <p className="truncate text-sm font-medium text-text-primary">
+              {account.name}
+            </p>
 
-            {accountLabel && (
+            {account.email && (
               <p className="truncate text-xs text-text-secondary">
-                {accountLabel}
+                {account.email}
               </p>
             )}
           </div>

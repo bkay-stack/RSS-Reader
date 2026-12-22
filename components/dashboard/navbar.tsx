@@ -4,14 +4,21 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { SidebarData } from "./getSidebarData";
 import SearchInput from "./SearchInput";
-import AcountMenu from "./account/AccountMenu";
+import AccountMenu from "./account/AccountMenu";
+import type { Account } from "@/lib/account/getAccount";
+
 const navLinks = [
   { href: "/dashboard", label: "Feed" },
   { href: "/dashboard/digest", label: "Digest" },
   { href: "/dashboard/discover", label: "Discover" },
 ];
 
-export default function DashboardNavbar({ sidebar }: { sidebar: SidebarData }) {
+type DashboardNavbarProps = { sidebar: SidebarData; account: Account };
+
+export default function DashboardNavbar({
+  sidebar,
+  account,
+}: DashboardNavbarProps) {
   return (
     <nav className="flex items-center justify-between w-full px-4 sm:px-6 h-14 border-b border-border bg-surface sticky top-0 z-50">
       <div className="flex items-center gap-8">
@@ -40,7 +47,7 @@ export default function DashboardNavbar({ sidebar }: { sidebar: SidebarData }) {
         </Suspense>
 
         {/* Profile */}
-        <AcountMenu />
+        <AccountMenu account={account} />
       </div>
     </nav>
   );
