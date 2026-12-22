@@ -116,8 +116,48 @@ test("a redraw keeps the pill, and holds new articles back until the click", asy
   expect(unreadDots()).toHaveLength(1);
 
   await userEvent.click(screen.getByRole("button", { name: "1 new article" }));
-  expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus();
+  await waitFor(
+    () => expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus(),
+    { timeout: 3000 },
+  );
   expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+});
+
+test("the pill scrolls up, shows a spinner, then the newest articles", async () => {
+  vi.useFakeTimers();
+  stubScrolling();
+  let answer: (items: ArticleItem[]) => void = () => {};
+  vi.mocked(getNewItems).mockReturnValueOnce(new Promise((done) => (answer = done)));
+  const { serverSends } = setup();
+  serverSends([article("3"), article("1"), article("2")]);
+
+  fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  expect(Element.prototype.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+  expect(screen.getByText("Loading new posts...")).toBeInTheDocument();
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+
+  // Still loading, so the spinner stays.
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(screen.getByText("Loading new posts...")).toBeInTheDocument();
+
+  // Article 4 arrived after the pill counted.
+  await act(async () => answer([article("4"), article("3"), article("1"), article("2")]));
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  expect(screen.queryByText("Loading new posts...")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Article 4/ })).toHaveFocus();
+});
+
+test("the pill shows the articles it has when the server doesn't answer", async () => {
+  vi.useFakeTimers();
+  stubScrolling();
+  vi.mocked(getNewItems).mockReturnValueOnce(new Promise(() => {}));
+  const { serverSends } = setup();
+  serverSends([article("3"), article("1"), article("2")]);
+
+  fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  await act(() => vi.advanceTimersByTimeAsync(8000));
+  expect(screen.queryByText("Loading new posts...")).not.toBeInTheDocument();
+  expect(screen.getByText("Article 3")).toBeInTheDocument();
 });
 
 test("keeps the read mark on an article that new ones pushed out of the server's list", async () => {
@@ -183,7 +223,7 @@ test("mark all read clears every dot before the save finishes", async () => {
   await finish();
 });
 
-test("the new items pill switches to newest and focuses the first article at once", async () => {
+test("the new items pill switches to newest and focuses the first article", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [article("9")] })));
   stubScrolling();
   setup([article("1", false, AFTER_VISIT), article("2")]);
@@ -192,11 +232,13 @@ test("the new items pill switches to newest and focuses the first article at onc
   await screen.findByText("Article 9");
 
   // Newest is one click away, so the pill shows even at the top of "oldest".
-  // No waiting: these articles are already in the list.
-  fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  await userEvent.click(screen.getByRole("button", { name: "1 new article" }));
   expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Sorted by newest/ })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Article 1/ })).toHaveFocus();
+  await waitFor(
+    () => expect(screen.getByRole("link", { name: /Article 1/ })).toHaveFocus(),
+    { timeout: 3000 },
+  );
   // Saves the visit, so the browser's Back button doesn't bring the pill back.
   expect(loadNewItems).toHaveBeenCalled();
 });
@@ -204,7 +246,7 @@ test("the new items pill switches to newest and focuses the first article at onc
 test.each([
   ["the server answers", () => Promise.resolve()],
   ["the server fails", () => Promise.reject(new Error("offline"))],
-])("shows articles that arrive later at once, and keeps them when %s", async (_, answer) => {
+])("shows articles that arrive later, and keeps them when %s", async (_, answer) => {
   vi.useFakeTimers();
   vi.spyOn(console, "error").mockImplementation(() => {});
   stubScrolling();
@@ -216,6 +258,7 @@ test.each([
   expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  await act(() => vi.advanceTimersByTimeAsync(1100));
   expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus();
 
   await act(() => vi.advanceTimersByTimeAsync(100));

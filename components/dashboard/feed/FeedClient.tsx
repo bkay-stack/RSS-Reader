@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { LoaderCircle } from "lucide-react";
 
 import FeedHeader from "./FeedHeader";
 import FeedList from "./FeedList";
@@ -64,7 +65,7 @@ export default function FeedClient({
 
   function showNewItems() {
     setSort("newest");
-    feed.showNewItems();
+    return feed.showNewItems();
   }
 
   // The server page already sends the newest articles, so only "oldest" is fetched here.
@@ -101,6 +102,19 @@ export default function FeedClient({
         items={feed.newItems}
         onShow={showNewItems}
       />
+
+      {/* Always on the page, so screen readers hear it when loading starts. */}
+      <div role="status">
+        {feed.isLoadingNew && (
+          <p className="flex items-center justify-center gap-2 py-4 text-sm text-text-secondary">
+            <LoaderCircle
+              aria-hidden="true"
+              className="h-5 w-5 animate-spin text-accent motion-reduce:animate-none"
+            />
+            Loading new posts...
+          </p>
+        )}
+      </div>
 
       {isFetching && (
         <p role="status" className="text-sm text-text-secondary">

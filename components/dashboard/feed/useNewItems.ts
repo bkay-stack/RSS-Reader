@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { reloadCachedFeeds } from "./feedCache";
 import { getNewItems, loadNewItems, recordVisit } from "@/lib/feed/lastVisit";
@@ -8,6 +9,14 @@ import type { ArticleItem } from "./FeedItem";
 
 // How often to check for articles that arrive while the page is open.
 const CHECK_EVERY_MS = 5 * 60 * 1000;
+
+// The smooth scroll up takes most of a second. Keep the spinner until after it,
+// or fast connections would never see it.
+const MIN_LOADING_MS = 1000;
+// On a bad connection, stop waiting and show the articles we already have.
+const MAX_LOADING_MS = 8000;
+
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 type NewItemsOptions = {
   initialItems: ArticleItem[]; // the newest articles, from the server
@@ -30,6 +39,8 @@ export function useNewItems({
   );
   // Articles after this are new to the user. Null once they've asked to see them.
   const [newSince, setNewSince] = useState(lastVisit);
+  // The pill was clicked, and its articles are on the way.
+  const [isLoadingNew, setIsLoadingNew] = useState(false);
 
   // This visit becomes the "last visit" for the next one.
   useEffect(() => {
@@ -88,10 +99,28 @@ export function useNewItems({
     show(data && data.length > 0 ? data : latestItems);
   }
 
+  // The pill's way in: the same, with a spinner while it loads.
+  async function showNewItems() {
+    setIsLoadingNew(true);
+    const [result] = await Promise.all([
+      Promise.race([checkNow(), wait(MAX_LOADING_MS)]),
+      wait(MIN_LOADING_MS),
+    ]);
+    const found = result?.data ?? [];
+
+    // Update the page now, so the pill can focus the first new article.
+    flushSync(() => {
+      setIsLoadingNew(false);
+      show(found.length > 0 ? found : latestItems);
+    });
+  }
+
   return {
     items,
-    newItems: [...heldBack, ...newInList],
-    showNewItems: () => show(latestItems),
+    // No pill while its articles are loading.
+    newItems: isLoadingNew ? [] : [...heldBack, ...newInList],
+    isLoadingNew,
+    showNewItems,
     checkAndShow,
   };
 }
