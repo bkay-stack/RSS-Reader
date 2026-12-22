@@ -55,6 +55,7 @@ type SettingRowProps = {
   title: string;
   description: string;
   onClick?: () => void;
+  href?: string; // makes the row a link
   trailing?: ReactNode;
 };
 
@@ -133,13 +134,13 @@ function SettingRow({
   title,
   description,
   onClick,
+  href,
   trailing,
 }: SettingRowProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`group flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-bg-secondary ${focusRing}`}>
+  const rowClass = `group flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-bg-secondary ${focusRing}`;
+
+  const content = (
+    <>
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-bg-tertiary text-text-secondary">
           {icon}
@@ -154,6 +155,20 @@ function SettingRow({
       {trailing ?? (
         <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary transition-transform duration-200 group-hover:translate-x-1" />
       )}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={rowClass}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={rowClass}>
+      {content}
     </button>
   );
 }
@@ -500,9 +515,9 @@ export default function SettingsPage() {
       <SettingsSection title="Feeds & Sync" icon={<Rss className="h-4 w-4" />}>
         <SettingRow
           icon={<FolderCog className="h-4 w-4" />}
-          title="Feed Management"
-          description="Manage your subscribed feeds and categories"
-          onClick={() => notify("Feed management")}
+          title="Your topics"
+          description="Choose which topics show up in your feed"
+          href="/dashboard/settings/topics"
         />
 
         <Divider />

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Code2,
   Palette,
@@ -25,9 +24,21 @@ const DEFAULT_ICON = Newspaper; // used if a category name has no match above
 
 const CATEGORY_NAMES = feedsData.categories.map((c) => c.name);
 
-export default function CategoryPicker() {
-  const router = useRouter();
-  const [selected, setSelected] = useState<string[]>([]);
+type CategoryPickerProps = {
+  initialSelected: string[];
+  submitLabel: string;
+  onSaved: () => void;
+};
+
+export default function CategoryPicker({
+  initialSelected,
+  submitLabel,
+  onSaved,
+}: CategoryPickerProps) {
+  // Only the topics shown here, so what's saved always matches the screen.
+  const [selected, setSelected] = useState(() =>
+    CATEGORY_NAMES.filter((name) => initialSelected.includes(name)),
+  );
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState<string[]>([]);
 
@@ -43,7 +54,7 @@ export default function CategoryPicker() {
     setSubmitting(false);
     setFailed(result.failed);
     if (result.failed.length === 0) {
-      router.push("/onboarding/step-2");
+      onSaved();
     }
   }
 
@@ -78,11 +89,13 @@ export default function CategoryPicker() {
         onClick={handleSubmit}
         disabled={submitting || selected.length === 0}
         className="mt-auto mb-6 flex h-11 items-center justify-center rounded bg-accent px-4 text-white lg:mt-8 lg:mb-0 lg:self-start">
-        {submitting ? "Setting up..." : "Continue"}
+        {submitting ? "Saving..." : submitLabel}
       </button>
 
       {failed.length > 0 && (
-        <p>{`Couldn't add: ${failed.join(", ")}. You can retry from Settings.`}</p>
+        <p role="alert" className="text-sm text-error">
+          {`Couldn't update: ${failed.join(", ")}. Please try again.`}
+        </p>
       )}
     </div>
   );

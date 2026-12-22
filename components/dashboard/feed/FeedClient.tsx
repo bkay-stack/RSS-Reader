@@ -13,6 +13,7 @@ type FeedClientProps = {
   userId: string;
   initialItems: ArticleItem[];
   unreadCount: number;
+  emptyState: ReactNode; // shown when there are no articles
   children?: ReactNode;
 };
 
@@ -34,6 +35,7 @@ export default function FeedClient({
   userId,
   initialItems,
   unreadCount,
+  emptyState,
   children,
 }: FeedClientProps) {
   const [sort, setSort] = useState<SortOrder>("newest");
@@ -76,7 +78,11 @@ export default function FeedClient({
         </p>
       )}
 
-      <FeedList items={items ?? []} view={view} />
+      {items?.length === 0 ? (
+        emptyState
+      ) : (
+        <FeedList items={items ?? []} view={view} />
+      )}
     </section>
   );
 }

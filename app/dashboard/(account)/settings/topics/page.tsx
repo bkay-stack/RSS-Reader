@@ -1,0 +1,23 @@
+import PageHeader from "@/components/dashboard/account/PageHeader";
+import TopicsForm from "@/components/topics/TopicsForm";
+import { requireUser } from "@/lib/supabase/requireUser";
+import { createClient } from "@/lib/supabase/server";
+import { getSelectedTopics } from "@/lib/topics/getTopics";
+
+export default async function TopicsPage() {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const selected = await getSelectedTopics(supabase, user.id);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Your topics"
+        description="Your feed only shows articles from the topics you pick."
+        backHref="/dashboard/settings"
+        backLabel="Back to settings"
+      />
+      <TopicsForm initialSelected={selected} />
+    </div>
+  );
+}

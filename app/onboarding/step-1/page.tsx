@@ -1,7 +1,14 @@
 import ProgressTracker from "@/components/onboarding/progress-tracker";
-import CategoryPicker from "@/components/onboarding/CategoryPicker";
+import OnboardingTopics from "@/components/onboarding/OnboardingTopics";
+import { requireUser } from "@/lib/supabase/requireUser";
+import { createClient } from "@/lib/supabase/server";
+import { getSelectedTopics } from "@/lib/topics/getTopics";
 
-export default function OnboardingStep1Page() {
+export default async function OnboardingStep1Page() {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const selected = await getSelectedTopics(supabase, user.id);
+
   return (
     <>
       <ProgressTracker currentStep={1} totalSteps={2} />
@@ -16,7 +23,7 @@ export default function OnboardingStep1Page() {
             </p>
           </div>
 
-          <CategoryPicker />
+          <OnboardingTopics initialSelected={selected} />
         </div>
       </section>
     </>
