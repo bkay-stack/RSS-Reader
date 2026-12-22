@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useOffline } from "next/offline";
 import { Wifi, WifiOff } from "lucide-react";
+import { useConnection } from "./useConnection";
 
-const OPEN_AFTER_MS = 1000; // skips drops too short to matter
+const RECHECK_MS = 1000; // one failed request may not mean offline, so wait for a second check
 const CLOSE_AFTER_MS = 3000; // how long "Back online" stays
 
 // A small note at the bottom of the page when the connection drops, and when it returns.
 export default function ConnectionNotice() {
-  const isOffline = useOffline();
+  const { isDisconnected, isUnreachable } = useConnection();
+  const isOffline = isDisconnected || isUnreachable;
   const [isOpen, setIsOpen] = useState(false);
 
-  // Open a moment after going offline, and close a moment after coming back.
+  // Open right away when the network goes off. Close a moment after it's back.
   useEffect(() => {
     if (isOpen === isOffline) return;
+    const openAfter = isDisconnected ? 0 : RECHECK_MS;
     const timer = setTimeout(
       () => setIsOpen(isOffline),
-      isOffline ? OPEN_AFTER_MS : CLOSE_AFTER_MS,
+      isOffline ? openAfter : CLOSE_AFTER_MS,
     );
     return () => clearTimeout(timer);
-  }, [isOpen, isOffline]);
+  }, [isOpen, isOffline, isDisconnected]);
 
   const Icon = isOffline ? WifiOff : Wifi;
 
