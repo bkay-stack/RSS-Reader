@@ -4,12 +4,13 @@ import { safeNextPath } from "@/lib/validation/safeNextPath";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
+
   const code = searchParams.get("code");
-  // Only same-site paths — blocks "?next=@evil.com" style open redirects.
-  const next = safeNextPath(searchParams.get("next"), "/onboarding/step-1");
+  const requestedNext = searchParams.get("next");
 
   if (code) {
     const supabase = await createClient();
+
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
@@ -17,12 +18,48 @@ export async function GET(request: Request) {
       const forwardedProto =
         request.headers.get("x-forwarded-proto") ?? "https";
 
-      if (forwardedHost) {
-        return NextResponse.redirect(
-          `${forwardedProto}://${forwardedHost}${next}`,
-        );
+      const redirectOrigin = forwardedHost
+        ? `${forwardedProto}://${forwardedHost}`
+        : origin;
+
+      // Respect an explicitly requested, safe destination.
+      let next: string;
+
+      if (requestedNext) {
+        next = safeNextPath(requestedNext, "/dashboard");
+      } else {
+        // Otherwise, determine the destination from onboarding status.
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          return NextResponse.redirect(
+            `${redirectOrigin}/auth/sign-in?error=session_failed`,
+          );
+        }
+
+        const { data: preferences, error: preferencesError } = await supabase
+          .from("user_preferences")
+          .select("onboarding_completed_at")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (preferencesError) {
+          console.error("Onboarding status lookup failed:", preferencesError);
+
+          return NextResponse.redirect(
+            `${redirectOrigin}/auth/sign-in?error=profile_lookup_failed`,
+          );
+        }
+
+        next = preferences?.onboarding_completed_at
+          ? "/dashboard"
+          : "/onboarding/step-1";
       }
-      return NextResponse.redirect(`${origin}${next}`);
+
+      return NextResponse.redirect(new URL(next, redirectOrigin));
     }
   }
 
