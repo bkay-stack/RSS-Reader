@@ -1,3 +1,7 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Discover" };
+
 export default function DiscoverPage() {
   return (
     <section className="flex flex-1 flex-col px-6 max-w-3xl mx-auto w-full">

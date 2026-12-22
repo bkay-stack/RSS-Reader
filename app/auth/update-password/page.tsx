@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Nav from "@/components/shared/nav/page";
 import UpdatePasswordForm from "@/components/auth/UpdatePasswordForm";
 import { requireUser } from "@/lib/supabase/requireUser";
+
+export const metadata: Metadata = { title: "Choose a new password" };
 
 export default async function UpdatePasswordPage() {
   // The reset email link signs the user in; without it, go home.

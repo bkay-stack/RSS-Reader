@@ -1,5 +1,6 @@
 // Search Page
 
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { requireUser } from "@/lib/supabase/requireUser";
@@ -19,6 +20,8 @@ type SearchArticleRow = {
   published_at: string | null;
   rank: number;
 };
+
+export const metadata: Metadata = { title: "Search" };
 
 export default async function SearchPage({
   searchParams,

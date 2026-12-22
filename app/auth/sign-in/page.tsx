@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Nav from "@/components/shared/nav/page";
 import SignInForm from "@/components/auth/SignInForm";
 
@@ -17,6 +18,8 @@ const LINK_ERRORS = new Map([
     "We couldn't load your account. Please try signing in again.",
   ],
 ]);
+
+export const metadata: Metadata = { title: "Sign in" };
 
 export default async function SignInPage({
   searchParams,
