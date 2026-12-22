@@ -10,6 +10,7 @@ type SaveTopicsOptions = {
 };
 
 // Makes the user's topics match the list: adds the picked ones, removes the rest.
+// Topics they already follow keep their sources as they are (see Discover).
 // Returns the topics that couldn't be saved.
 export async function saveTopics(
   supabase: Supabase,
@@ -22,7 +23,7 @@ export async function saveTopics(
     .filter((c) => !topicNames.includes(c.name))
     .map((c) => c.name);
 
-  const [categoriesResult, feedsResult] = await Promise.all([
+  const [categoriesResult, feedsResult, currentResult] = await Promise.all([
     supabase
       .from("categories")
       .upsert(
@@ -37,13 +38,18 @@ export async function saveTopics(
         "feed_url",
         picked.flatMap((c) => c.feeds.map((f) => f.feedUrl)),
       ),
+    supabase
+      .from("categories")
+      .select("name, user_feeds ( id )")
+      .eq("user_id", user.id),
   ]);
 
-  if (categoriesResult.error || feedsResult.error) {
+  if (categoriesResult.error || feedsResult.error || currentResult.error) {
     console.error(
       "topics setup failed:",
       categoriesResult.error,
       feedsResult.error,
+      currentResult.error,
     );
     return { failed: topicNames };
   }
@@ -57,7 +63,15 @@ export async function saveTopics(
     .filter((c) => !categoryIds.has(c.name))
     .map((c) => c.name);
 
-  const userFeedRows = picked.flatMap((c) =>
+  // A topic with no sources counts as new, so a save that failed halfway can be retried.
+  const alreadyFollowed = new Set(
+    currentResult.data
+      .filter((c) => c.user_feeds.length > 0)
+      .map((c) => c.name),
+  );
+  const added = picked.filter((c) => !alreadyFollowed.has(c.name));
+
+  const userFeedRows = added.flatMap((c) =>
     c.feeds.flatMap((feed) => {
       const categoryId = categoryIds.get(c.name);
       const feedId = feedIds.get(feed.feedUrl);
@@ -66,13 +80,16 @@ export async function saveTopics(
     }),
   );
 
-  const { error: userFeedsError } = await supabase
-    .from("user_feeds")
-    .upsert(userFeedRows, { onConflict: "user_id,feed_id" });
+  // Nothing to add when they only removed topics.
+  if (userFeedRows.length > 0) {
+    const { error: userFeedsError } = await supabase
+      .from("user_feeds")
+      .upsert(userFeedRows, { onConflict: "user_id,feed_id" });
 
-  if (userFeedsError) {
-    console.error("user_feeds upsert failed:", userFeedsError);
-    return { failed: topicNames };
+    if (userFeedsError) {
+      console.error("user_feeds upsert failed:", userFeedsError);
+      return { failed: topicNames };
+    }
   }
 
   const removed = await removeTopics(supabase, user.id, unpicked);

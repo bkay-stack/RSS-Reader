@@ -1,0 +1,88 @@
+import Link from "next/link";
+import SourceIcon from "@/components/dashboard/SourceIcon";
+import { getCategoryDot } from "@/lib/getCategoryColor";
+import FollowButton from "./FollowButton";
+import type { Source, SourceTopic } from "./getSources";
+
+// Every source in our list, to follow or unfollow one at a time.
+export default function Discover({ topics }: { topics: SourceTopic[] }) {
+  return (
+    <section className="w-full">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 sm:px-6 py-3 sm:py-4">
+        <div>
+          <h1 className="text-lg sm:text-xl font-semibold text-text-primary">
+            Discover
+          </h1>
+          <p className="text-sm text-text-secondary">
+            Follow the sources you want in your feed.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/settings/topics"
+          className="py-2 text-sm font-medium text-accent hover:underline">
+          Pick whole topics
+        </Link>
+      </header>
+
+      <div className="flex flex-col gap-8 p-3 sm:p-6">
+        {topics.map((topic) => (
+          <TopicSources key={topic.name} topic={topic} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TopicSources({ topic: { name, sources } }: { topic: SourceTopic }) {
+  const followed = sources.filter((source) => source.isFollowed).length;
+
+  return (
+    <section aria-label={name}>
+      <h2 className="flex items-center gap-2 font-semibold text-text-primary">
+        <span
+          aria-hidden="true"
+          className={`h-2 w-2 rounded-full ${getCategoryDot(name)}`}
+        />
+        {name}
+        <span className="text-xs font-normal text-text-secondary">
+          {followed} of {sources.length} followed
+        </span>
+      </h2>
+
+      <ul className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-2">
+        {sources.map((source) => (
+          <SourceCard key={source.feedUrl} source={source} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function SourceCard({ source }: { source: Source }) {
+  return (
+    <li className="flex items-start gap-3 rounded-lg border border-border p-3 sm:p-4">
+      <SourceIcon name={source.name} className="h-8 w-8 rounded text-sm" />
+
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-semibold text-text-primary">
+          <a
+            href={source.siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline">
+            {source.name}
+          </a>
+        </h3>
+        <p className="mt-1 line-clamp-2 text-sm text-text-secondary">
+          {source.description}
+        </p>
+      </div>
+
+      <FollowButton
+        feedUrl={source.feedUrl}
+        name={source.name}
+        isFollowed={source.isFollowed}
+      />
+    </li>
+  );
+}
