@@ -1,15 +1,16 @@
 "use client";
 
-import { startTransition, useOptimistic } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { setCachedRead } from "./feedCache";
+import SaveButton from "./SaveButton";
+import { useItemMark } from "./useItemMark";
 import { setItemRead } from "@/lib/feed/readState";
 import type { FeedView } from "./feedView";
 
 type FeedItemRowProps = {
   itemId: string;
+  title: string;
   url: string;
   isRead: boolean;
+  isSaved: boolean;
   view: FeedView;
   children: React.ReactNode;
 };
@@ -34,29 +35,22 @@ const linkClasses: Record<FeedView, string> = {
   card: "items-start gap-2 sm:gap-3 py-3 sm:py-4",
 };
 
-// Wraps a feed item: the read/unread dot plus the link. The content comes in as children.
+// Wraps a feed item: the read/unread dot, the link, and the save button. The content comes in as children.
 export default function FeedItemRow({
   itemId,
+  title,
   url,
   isRead,
+  isSaved,
   view,
   children,
 }: FeedItemRowProps) {
-  const queryClient = useQueryClient();
-  // Shows the new value right away. If the save fails, it goes back by itself.
-  const [shownIsRead, setShownIsRead] = useOptimistic(isRead);
-
-  function saveRead(next: boolean) {
-    startTransition(async () => {
-      setShownIsRead(next);
-      try {
-        const { error } = await setItemRead(itemId, next);
-        if (!error) setCachedRead(queryClient, next, itemId);
-      } catch (error) {
-        console.error("Couldn't save the read mark:", error);
-      }
-    });
-  }
+  const [shownIsRead, saveRead] = useItemMark({
+    itemId,
+    mark: "isRead",
+    value: isRead,
+    save: setItemRead,
+  });
 
   // Opening the article (click or middle-click) marks it read.
   function handleOpen(e: React.MouseEvent) {
@@ -92,11 +86,13 @@ export default function FeedItemRow({
         rel="noopener noreferrer"
         onClick={handleOpen}
         onAuxClick={handleOpen}
-        className={`flex flex-1 min-w-0 pr-3 sm:pr-6 ${linkClasses[view]} ${
+        className={`flex flex-1 min-w-0 ${linkClasses[view]} ${
           shownIsRead ? "opacity-90" : ""
         }`}>
         {children}
       </a>
+
+      <SaveButton itemId={itemId} title={title} isSaved={isSaved} view={view} />
     </article>
   );
 }

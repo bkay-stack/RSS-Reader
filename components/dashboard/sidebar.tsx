@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, CheckCircle2 } from "lucide-react";
+import { Bookmark, FileText, CheckCircle2 } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import { formatCount } from "@/lib/formatCount";
@@ -15,8 +15,24 @@ const idleClass = "text-text-secondary hover:text-text-primary hover:bg-accent-s
 const activeClass = "bg-accent-subtle text-accent";
 
 export default function DashboardSidebar({ data }: { data: SidebarData }) {
-  // All Items is highlighted on the main feed page.
-  const isAllItems = usePathname() === "/dashboard";
+  // The link to the current page is highlighted.
+  const pathname = usePathname();
+  const topLinks = [
+    {
+      href: "/dashboard",
+      label: "All Items",
+      icon: FileText,
+      count: data.totalUnread,
+      countLabel: "unread",
+    },
+    {
+      href: "/dashboard/saved",
+      label: "Saved",
+      icon: Bookmark,
+      count: data.savedCount,
+      countLabel: "saved",
+    },
+  ];
 
   // Categories showing their feeds.
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
@@ -38,22 +54,28 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
     <aside className="hidden md:flex flex-col h-full w-16 lg:w-sidebar border-r border-border bg-bg-secondary transition-all">
       <nav className="flex-1 min-h-0 overflow-y-auto p-2 lg:p-4">
         <ul className="flex flex-col gap-1">
-          <li>
-            <Link
-              href="/dashboard"
-              aria-current={isAllItems ? "page" : undefined}
-              aria-label={`All Items, ${data.totalUnread} unread`}
-              className={`${linkClass} ${isAllItems ? activeClass : idleClass}`}>
-              <span className="flex items-center gap-2 font-medium">
-                <FileText size={16} />
-                <span className="hidden lg:inline">All Items</span>
-              </span>
-              <span
-                className={`hidden lg:inline text-xs ${isAllItems ? "text-accent" : "text-text-tertiary"}`}>
-                {formatCount(data.totalUnread)}
-              </span>
-            </Link>
-          </li>
+          {topLinks.map(({ href, label, icon: Icon, count, countLabel }) => {
+            const isActive = pathname === href;
+
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={isActive ? "page" : undefined}
+                  aria-label={`${label}, ${count} ${countLabel}`}
+                  className={`${linkClass} ${isActive ? activeClass : idleClass}`}>
+                  <span className="flex items-center gap-2 font-medium">
+                    <Icon size={16} />
+                    <span className="hidden lg:inline">{label}</span>
+                  </span>
+                  <span
+                    className={`hidden lg:inline text-xs ${isActive ? "text-accent" : "text-text-tertiary"}`}>
+                    {formatCount(count)}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
 
           <div className="border-t border-border w-7/8 mt-(--space-4) mx-auto"></div>
         </ul>

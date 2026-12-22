@@ -13,26 +13,41 @@ export type SidebarCategory = {
 
 export type SidebarData = {
   totalUnread: number;
+  savedCount: number;
   categories: SidebarCategory[];
 };
 
-// The user's categories, the feeds in each, and their unread counts.
+// How many articles the user saved. Counts only the ones they can still open.
+async function getSavedCount(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("user_item_state")
+    .select("item_id, feed_items!inner ( id )", { count: "exact", head: true })
+    .eq("is_saved", true);
+
+  if (error) console.error("saved count failed:", error);
+  return count ?? 0;
+}
+
+// The user's categories, the feeds in each, their unread counts, and the saved count.
 // cache() lets the layout and the page share one load per request.
 export const getSidebarData = cache(async (): Promise<SidebarData> => {
   const supabase = await createClient();
 
-  const [{ data, error }, unread] = await Promise.all([
+  const [{ data, error }, unread, savedCount] = await Promise.all([
     supabase
       .from("categories")
       .select("id, name, user_feeds ( feed_id, custom_title, feeds ( title ) )")
       .order("sort_order")
       .order("name"),
     getUnreadCounts(supabase),
+    getSavedCount(supabase),
   ]);
 
   if (error) {
     console.error("sidebar data fetch failed:", error);
-    return { totalUnread: unread.total, categories: [] };
+    return { totalUnread: unread.total, savedCount, categories: [] };
   }
 
   const categories = data.map((category) => ({
@@ -54,5 +69,5 @@ export const getSidebarData = cache(async (): Promise<SidebarData> => {
       .sort((a, b) => a.name.localeCompare(b.name)),
   }));
 
-  return { totalUnread: unread.total, categories };
+  return { totalUnread: unread.total, savedCount, categories };
 });

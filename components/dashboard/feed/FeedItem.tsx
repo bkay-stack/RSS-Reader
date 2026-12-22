@@ -31,8 +31,10 @@ export default function FeedItem({ item, view }: FeedItemProps) {
     return (
       <FeedItemRow
         itemId={item.id}
+        title={item.title}
         url={item.url}
         isRead={item.isRead}
+        isSaved={item.isSaved}
         view={view}>
         <h3 className="flex-1 min-w-0 truncate text-sm font-medium text-text-primary">
           {item.title}
@@ -57,8 +59,10 @@ export default function FeedItem({ item, view }: FeedItemProps) {
   return (
     <FeedItemRow
       itemId={item.id}
+      title={item.title}
       url={item.url}
       isRead={item.isRead}
+      isSaved={item.isSaved}
       view={view}>
       {/* Zone 2: source icon */}
       <SourceIcon

@@ -39,6 +39,39 @@ export async function setItemRead(itemId: string, isRead: boolean) {
   return { error: null };
 }
 
+const saveSchema = z.object({ itemId: z.uuid(), isSaved: z.boolean() });
+
+// Save (true) or unsave (false) one article for the signed-in user.
+export async function setItemSaved(itemId: string, isSaved: boolean) {
+  const input = saveSchema.safeParse({ itemId, isSaved });
+  if (!input.success) return { error: "Invalid item." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You're signed out." };
+
+  // Same row as the read mark. Columns left out here keep their value.
+  const { error } = await supabase.from("user_item_state").upsert(
+    {
+      user_id: user.id,
+      item_id: input.data.itemId,
+      is_saved: input.data.isSaved,
+      saved_at: input.data.isSaved ? new Date().toISOString() : null,
+    },
+    { onConflict: "user_id,item_id" },
+  );
+
+  if (error) {
+    console.error("setItemSaved failed:", error);
+    return { error: "Couldn't save. Try again." };
+  }
+
+  refresh();
+  return { error: null };
+}
+
 // Which items "mark all" covers. Leave empty for everything.
 export type ReadScope = { feedId?: string; categoryId?: string };
 

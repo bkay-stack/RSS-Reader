@@ -11,6 +11,7 @@ import { markAllRead, setItemRead } from "@/lib/feed/readState";
 vi.mock("@/lib/feed/readState", () => ({
   markAllRead: vi.fn(),
   setItemRead: vi.fn(),
+  setItemSaved: vi.fn(),
 }));
 vi.mock("@/lib/feed/lastVisit", () => ({
   getNewItems: vi.fn(async () => ({ count: 0, items: [] })),

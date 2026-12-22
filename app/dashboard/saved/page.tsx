@@ -1,0 +1,27 @@
+import EmptyState from "@/components/dashboard/EmptyState";
+import ArticlesPage from "@/components/dashboard/feed/ArticlesPage";
+import { getSavedItems } from "@/components/dashboard/feed/getFeedItems";
+import { requireUser } from "@/lib/supabase/requireUser";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function SavedPage() {
+  const supabase = await createClient();
+  // Check the user and load the articles at the same time.
+  const [items] = await Promise.all([getSavedItems(supabase), requireUser()]);
+
+  return (
+    <ArticlesPage
+      title="Saved"
+      summary={items.length === 1 ? "1 article" : `${items.length} articles`}
+      items={items}
+      emptyState={
+        <EmptyState
+          title="Nothing saved yet"
+          text="Tap the bookmark on any article to keep it here for later."
+          href="/dashboard"
+          linkLabel="Browse articles"
+        />
+      }
+    />
+  );
+}
