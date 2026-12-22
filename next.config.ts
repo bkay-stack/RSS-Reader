@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    // Notices when the connection drops, and sends held-back saves when it returns.
+    useOffline: true,
+  },
   // Don't advertise the framework in an `X-Powered-By: Next.js` header.
   poweredByHeader: false,
   async headers() {
