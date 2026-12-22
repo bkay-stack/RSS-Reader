@@ -10,6 +10,9 @@ import {
 } from "./sanitizeText";
 import { sanitizeUrl } from "@/lib/sanitizeUrl";
 
+// An article read from a feed, before it is saved.
+export type ParsedArticle = Omit<ArticleItem, "fetchedAt">;
+
 // Raw shapes, as fast-xml-parser returns them
 
 type RawRSSItem = {
@@ -108,7 +111,7 @@ export type FeedSourceMeta = {
 export function parseRSSFeed(
   xml: string,
   source: FeedSourceMeta,
-): ArticleItem[] {
+): ParsedArticle[] {
   const parsed = parser.parse(xml);
   const items = parsed?.rss?.channel?.item ?? [];
   const itemArray = Array.isArray(items) ? items : [items];
@@ -121,7 +124,7 @@ export function parseRSSFeed(
 export function parseAtomFeed(
   xml: string,
   source: FeedSourceMeta,
-): ArticleItem[] {
+): ParsedArticle[] {
   const parsed = parser.parse(xml);
   const entries = parsed?.feed?.entry ?? [];
   const entryArray = Array.isArray(entries) ? entries : [entries];
@@ -157,7 +160,7 @@ export function parseAtomFeed(
 export function parseRDFFeed(
   xml: string,
   source: FeedSourceMeta,
-): ArticleItem[] {
+): ParsedArticle[] {
   const parsed = parser.parse(xml);
   const items = parsed?.["rdf:RDF"]?.item ?? [];
   const itemArray = Array.isArray(items) ? items : [items];
@@ -166,7 +169,7 @@ export function parseRDFFeed(
 
 // Shared RSS / RDF mapping
 
-function mapRSSItem(item: RawRSSItem, source: FeedSourceMeta): ArticleItem {
+function mapRSSItem(item: RawRSSItem, source: FeedSourceMeta): ParsedArticle {
   // No description? Use the full article.
   const rawDescription =
     extractText(item.description) || extractText(item["content:encoded"]);

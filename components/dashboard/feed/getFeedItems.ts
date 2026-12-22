@@ -23,6 +23,7 @@ export async function getFeedItems(
       excerpt,
       url,
       published_at,
+      fetched_at,
       feeds!inner (
         title,
         site_url,
@@ -66,6 +67,7 @@ export async function getFeedItems(
       // relative links ("/posts/1"), which get completed with the site URL.
       url: sanitizeUrl(item.url, feed?.site_url),
       publishedAt: item.published_at ?? new Date().toISOString(),
+      fetchedAt: item.fetched_at,
       source: {
         name: feed?.title ?? "",
         siteUrl: sanitizeUrl(feed?.site_url),

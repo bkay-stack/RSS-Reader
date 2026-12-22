@@ -1,6 +1,6 @@
 import { formatRelativeTime } from "@/lib/formatRelativeTime";
-import { getSourceColor } from "@/lib/getSourceColor";
 import { getCategoryColor } from "@/lib/getCategoryColor";
+import SourceIcon from "@/components/dashboard/SourceIcon";
 import FeedItemRow from "./FeedItemRow";
 import type { FeedView } from "./feedView";
 
@@ -10,6 +10,7 @@ export type ArticleItem = {
   excerpt: string;
   url: string;
   publishedAt: string | null;
+  fetchedAt: string; // when the app first stored it
   source: {
     name: string;
     siteUrl: string;
@@ -60,10 +61,10 @@ export default function FeedItem({ item, view }: FeedItemProps) {
       isRead={item.isRead}
       view={view}>
       {/* Zone 2: source icon */}
-      <div
-        className={`w-5 h-5 sm:w-6 sm:h-6 rounded flex items-center justify-center text-xs font-semibold text-white shrink-0 ${getSourceColor(item.source.name)}`}>
-        {item.source.name.charAt(0)}
-      </div>
+      <SourceIcon
+        name={item.source.name}
+        className="w-5 h-5 sm:w-6 sm:h-6 rounded text-xs"
+      />
 
       {/* Zone 3: content column */}
       <div className="flex flex-col gap-1 flex-1 min-w-0">

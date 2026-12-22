@@ -2,17 +2,20 @@
 
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getFeedItems } from "@/components/dashboard/feed/getFeedItems";
 import { z } from "zod";
 
-// Redraw the dashboard so it shows the latest articles (the banner's click).
+// The pill's click: count this as a visit, then redraw the page with the new articles.
 export async function loadNewItems() {
+  await recordVisit();
   refresh();
 }
 
-// How many articles arrived after `since` (the pill's check while the page is open).
+// The pill's check while the page is open: how many articles arrived after `since`,
+// and the latest list, so it's ready before the click.
 // Your security rules already limit feed_items to the user's own feeds.
-export async function countNewSince(since: string) {
-  if (!z.iso.datetime().safeParse(since).success) return 0;
+export async function getNewItems(since: string) {
+  z.iso.datetime().parse(since);
 
   const supabase = await createClient();
   const { count, error } = await supabase
@@ -20,12 +23,10 @@ export async function countNewSince(since: string) {
     .select("id", { count: "exact", head: true })
     .gt("fetched_at", since);
 
-  if (error) {
-    console.error("countNewSince failed:", error);
-    return 0;
-  }
+  if (error) throw new Error(`new items check failed: ${error.message}`);
+  if (!count) return { count: 0, items: [] };
 
-  return count ?? 0;
+  return { count, items: await getFeedItems(supabase) };
 }
 
 // Save "now" as the user's last visit; the next visit counts new items from here.

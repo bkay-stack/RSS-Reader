@@ -5,12 +5,12 @@ import {
   parseAtomFeed,
   parseRDFFeed,
   type FeedSourceMeta,
+  type ParsedArticle,
 } from "./parseFeed";
-import type { ArticleItem } from "@/components/dashboard/feed/FeedItem";
 
 export type FeedFetchResult = {
   sourceName: string;
-  items: ArticleItem[];
+  items: ParsedArticle[];
   error: string | null;
 };
 
