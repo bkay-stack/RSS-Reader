@@ -16,7 +16,7 @@ type FeedClientProps = {
   userId: string;
   initialItems: ArticleItem[];
   unreadCount: number;
-  newCount: number; // articles that arrived since the last visit
+  lastVisit: string | null; // when the user last opened the feed
   loadedAt: string; // when the server built the list
   emptyState: ReactNode; // shown when there are no articles
   children?: ReactNode;
@@ -40,7 +40,7 @@ export default function FeedClient({
   userId,
   initialItems,
   unreadCount,
-  newCount,
+  lastVisit,
   loadedAt,
   emptyState,
   children,
@@ -55,16 +55,16 @@ export default function FeedClient({
   // Everything above the list. While it's on screen, the reader is at the top.
   const { ref: topRef, isInView: isAtTop } = useIsInView();
 
-  const newItems = useNewItems({
+  const feed = useNewItems({
     initialItems,
-    visitCount: newCount,
+    lastVisit,
     loadedAt,
     isListTopVisible: isAtTop && sort === "newest",
   });
 
   function showNewItems() {
     setSort("newest");
-    newItems.showNewItems();
+    feed.showNewItems();
   }
 
   // The server page already sends the newest articles, so only "oldest" is fetched here.
@@ -76,7 +76,7 @@ export default function FeedClient({
     placeholderData: initialItems,
   });
 
-  const loadedItems = sort === "newest" ? newItems.items : (data ?? []);
+  const loadedItems = sort === "newest" ? feed.items : (data ?? []);
   const items = allRead
     ? loadedItems.map((item) => ({ ...item, isRead: true }))
     : loadedItems;
@@ -91,14 +91,14 @@ export default function FeedClient({
           view={view}
           onViewChange={setView}
           onMarkAllRead={() => setAllRead(true)}
+          onNewItems={feed.checkAndShow}
         />
 
         {children}
       </div>
 
       <NewItemsPill
-        count={newItems.count}
-        sources={newItems.sources}
+        items={feed.newItems}
         onShow={showNewItems}
       />
 

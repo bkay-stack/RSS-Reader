@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import FeedClient from "./FeedClient";
 import type { ArticleItem } from "./FeedItem";
 import { getNewItems, loadNewItems } from "@/lib/feed/lastVisit";
+import { refreshFeeds } from "@/lib/feed/refreshFeeds";
 import { markAllRead, setItemRead } from "@/lib/feed/readState";
 
 vi.mock("@/lib/feed/readState", () => ({
@@ -14,20 +15,24 @@ vi.mock("@/lib/feed/readState", () => ({
   setItemSaved: vi.fn(),
 }));
 vi.mock("@/lib/feed/lastVisit", () => ({
-  getNewItems: vi.fn(async () => ({ count: 0, items: [] })),
+  getNewItems: vi.fn(async () => []),
   loadNewItems: vi.fn(async () => {}),
   recordVisit: vi.fn(async () => {}),
 }));
-vi.mock("./RefreshButton", () => ({ default: () => null }));
+vi.mock("@/lib/feed/refreshFeeds", () => ({ refreshFeeds: vi.fn() }));
 
-function article(id: string, isRead = false): ArticleItem {
+const LAST_VISIT = "2026-01-01T12:00:00+00:00";
+const BEFORE_VISIT = "2026-01-01T00:00:00+00:00";
+const AFTER_VISIT = "2026-01-02T00:00:00+00:00";
+
+function article(id: string, isRead = false, fetchedAt = BEFORE_VISIT): ArticleItem {
   return {
     id,
     title: `Article ${id}`,
     excerpt: "",
     url: "https://example.com",
     publishedAt: null,
-    fetchedAt: "2026-01-01T00:00:00+00:00",
+    fetchedAt,
     source: { name: "Feed", siteUrl: "" },
     category: "Design",
     isRead,
@@ -35,25 +40,28 @@ function article(id: string, isRead = false): ArticleItem {
   };
 }
 
-function setup({ newCount = 0 } = {}) {
+function setup(first = [article("1"), article("2")]) {
   const client = new QueryClient();
-  const page = (items: ArticleItem[]) => (
+  const page = (items: ArticleItem[], loadedAt: string) => (
     <QueryClientProvider client={client}>
       <main>
         <FeedClient
           userId="u1"
           initialItems={items}
           unreadCount={2}
-          newCount={newCount}
-          loadedAt="2026-01-01T00:00:00.000Z"
+          lastVisit={LAST_VISIT}
+          loadedAt={loadedAt}
           emptyState={null}
         />
       </main>
     </QueryClientProvider>
   );
-  const { rerender } = render(page([article("1"), article("2")]));
+  const { rerender } = render(page(first, "2026-01-03T00:00:00.000Z"));
   // What the server sends after a refresh.
-  return { serverSends: (items: ArticleItem[]) => rerender(page(items)) };
+  return {
+    serverSends: (items: ArticleItem[]) =>
+      rerender(page(items, "2026-01-03T00:01:00.000Z")),
+  };
 }
 
 const unreadDots = () => screen.queryAllByRole("button", { name: "Mark as read" });
@@ -65,6 +73,12 @@ function slowSave() {
     finish = () => resolve({ error: null });
   });
   return { save, finish: () => act(async () => finish()) };
+}
+
+// jsdom can't scroll.
+function stubScrolling() {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  Element.prototype.scrollTo = vi.fn();
 }
 
 // The browser's "is it on screen?" check, answered by hand.
@@ -87,11 +101,42 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("shows the server's new list, with new articles and read marks", () => {
+test("shows the server's new read marks", () => {
   const { serverSends } = setup();
+  serverSends([article("1", true), article("2")]);
+  expect(unreadDots()).toHaveLength(1);
+});
+
+test("a redraw keeps the pill, and holds new articles back until the click", async () => {
+  stubScrolling();
+  const { serverSends } = setup();
+  // What opening, saving or marking an article does.
   serverSends([article("3"), article("1", true), article("2")]);
-  expect(screen.getByText("Article 3")).toBeInTheDocument();
-  expect(unreadDots()).toHaveLength(2);
+  expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
+  expect(unreadDots()).toHaveLength(1);
+
+  await userEvent.click(screen.getByRole("button", { name: "1 new article" }));
+  expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus();
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+});
+
+test("keeps the read mark on an article that new ones pushed out of the server's list", async () => {
+  vi.mocked(setItemRead).mockResolvedValue({ error: null });
+  const { serverSends } = setup();
+  serverSends([article("3"), article("1")]);
+  await userEvent.click(unreadDots()[1]);
+  await waitFor(() => expect(setItemRead).toHaveBeenCalledWith("2", true));
+  expect(screen.getByText("Article 2")).toBeInTheDocument();
+  expect(unreadDots()).toHaveLength(1);
+});
+
+test("the refresh button shows what it found, without the pill", async () => {
+  vi.mocked(refreshFeeds).mockResolvedValue({ newCount: 1 });
+  vi.mocked(getNewItems).mockResolvedValueOnce([article("3"), article("1"), article("2")]);
+  setup();
+  await userEvent.click(screen.getByRole("button", { name: "Refresh posts" }));
+  expect(await screen.findByText("Article 3")).toBeInTheDocument();
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
 });
 
 test("marks one article before the save finishes", async () => {
@@ -140,9 +185,8 @@ test("mark all read clears every dot before the save finishes", async () => {
 
 test("the new items pill switches to newest and focuses the first article at once", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => Response.json({ items: [article("9")] })));
-  vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  Element.prototype.scrollTo = vi.fn();
-  setup({ newCount: 1 });
+  stubScrolling();
+  setup([article("1", false, AFTER_VISIT), article("2")]);
 
   await userEvent.click(screen.getByRole("button", { name: /Sorted by newest/ }));
   await screen.findByText("Article 9");
@@ -153,46 +197,38 @@ test("the new items pill switches to newest and focuses the first article at onc
   expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Sorted by newest/ })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Article 1/ })).toHaveFocus();
-  expect(loadNewItems).not.toHaveBeenCalled();
+  // Saves the visit, so the browser's Back button doesn't bring the pill back.
+  expect(loadNewItems).toHaveBeenCalled();
 });
 
 test.each([
-  ["keeps them once the server is done", true],
-  ["brings the pill back if the server fails", false],
-])("shows articles that arrive later before the server answers, and %s", async (_, works) => {
+  ["the server answers", () => Promise.resolve()],
+  ["the server fails", () => Promise.reject(new Error("offline"))],
+])("shows articles that arrive later at once, and keeps them when %s", async (_, answer) => {
   vi.useFakeTimers();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.stubGlobal("matchMedia", () => ({ matches: false }));
-  Element.prototype.scrollTo = vi.fn();
-  const latest = [article("3"), article("1"), article("2")];
-  vi.mocked(getNewItems).mockResolvedValue({ count: 1, items: latest });
-  let answer = () => {};
-  vi.mocked(loadNewItems).mockReturnValue(
-    new Promise((resolve, reject) => {
-      answer = works ? resolve : () => reject(new Error("offline"));
-    }),
-  );
-  const { serverSends } = setup();
+  stubScrolling();
+  vi.mocked(getNewItems).mockResolvedValueOnce([article("3"), article("1"), article("2")]);
+  vi.mocked(loadNewItems).mockImplementationOnce(answer);
+  setup();
 
   await act(() => vi.advanceTimersByTimeAsync(5 * 60 * 1000 + 100));
   expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: "1 new article" }));
   expect(screen.getByRole("link", { name: /Article 3/ })).toHaveFocus();
-  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
 
-  await act(async () => answer());
-  if (works) {
-    serverSends(latest);
-    expect(screen.getByText("Article 3")).toBeInTheDocument();
-  } else {
-    expect(screen.queryByText("Article 3")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "1 new article" })).toBeInTheDocument();
-  }
+  await act(() => vi.advanceTimersByTimeAsync(100));
+  expect(screen.getByText("Article 3")).toBeInTheDocument();
+  expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
 });
 
 test("hides the pill at the top, where the new articles are already in view", () => {
-  setup({ newCount: 2 });
+  setup([
+    article("1", false, AFTER_VISIT),
+    article("2", false, AFTER_VISIT),
+    article("3"),
+  ]);
   expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
   scrollTo("down");
   expect(screen.getByRole("button", { name: "2 new articles" })).toBeInTheDocument();

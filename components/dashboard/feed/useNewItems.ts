@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useEffect, useOptimistic, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { startTransition, useEffect, useState } from "react";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { reloadCachedFeeds } from "./feedCache";
 import { getNewItems, loadNewItems, recordVisit } from "@/lib/feed/lastVisit";
 import type { ArticleItem } from "./FeedItem";
@@ -9,78 +9,89 @@ import type { ArticleItem } from "./FeedItem";
 // How often to check for articles that arrive while the page is open.
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
-const NOTHING_NEW = { count: 0, items: [] as ArticleItem[] };
-
 type NewItemsOptions = {
   initialItems: ArticleItem[]; // the newest articles, from the server
-  visitCount: number; // articles that arrived since the last visit
+  lastVisit: string | null; // when the user last opened the feed
   loadedAt: string; // when the server built initialItems
   isListTopVisible: boolean; // the newest articles in the list are on screen
 };
 
-// The feeds behind the new articles. The last ones to arrive are the new ones.
-function getSources(items: ArticleItem[], count: number) {
-  const newItems = [...items]
-    .sort((a, b) => b.fetchedAt.localeCompare(a.fetchedAt))
-    .slice(0, count);
-  return [...new Set(newItems.map((item) => item.source.name))].slice(0, 3);
-}
-
-// Finds new articles, and has them ready before the user asks for them.
+// Finds new articles, and holds them back until the user asks for them.
 export function useNewItems({
   initialItems,
-  visitCount,
+  lastVisit,
   loadedAt,
   isListTopVisible,
 }: NewItemsOptions) {
   const queryClient = useQueryClient();
-  // The count from when the page opened. Those articles are already in the list.
-  const [unseenCount, setUnseenCount] = useState(visitCount);
-  // True from the click until the server's own list includes the new articles.
-  const [isShowing, setIsShowing] = useOptimistic(false);
+  // The list on screen. Only the user changes it, by asking for new articles.
+  const [shown, setShown] = useState<{ key: string | number; items: ArticleItem[] }>(
+    { key: loadedAt, items: initialItems },
+  );
+  // Articles after this are new to the user. Null once they've asked to see them.
+  const [newSince, setNewSince] = useState(lastVisit);
 
-  // This visit becomes the "last visit" that the next count starts from.
+  // This visit becomes the "last visit" for the next one.
   useEffect(() => {
     recordVisit();
   }, []);
 
-  // Articles that arrived after the page loaded. A new loadedAt starts again from none.
+  // Articles that arrived after the server built its list, or an empty list.
   // Hidden tabs wait, and check when the user comes back.
-  const { data: arrived } = useQuery({
+  const { data: arrived, refetch: checkNow } = useQuery({
     queryKey: ["new-items", loadedAt],
     queryFn: () => getNewItems(loadedAt),
-    initialData: NOTHING_NEW,
+    initialData: [],
     staleTime: CHECK_EVERY_MS,
     refetchInterval: CHECK_EVERY_MS,
   });
 
-  function showNewItems() {
-    setUnseenCount(0);
-    if (arrived.count === 0) return;
+  // Kept in the cache too, so read and saved marks reach it (see feedCache).
+  const { data: shownItems = shown.items } = useQuery({
+    queryKey: ["feed-items", "shown", shown.key],
+    queryFn: skipToken,
+    initialData: shown.items,
+  });
 
-    // Show the articles we already have, while the server updates the page.
-    // If that fails, the pill comes back.
+  const latestItems = arrived.length > 0 ? arrived : initialItems;
+
+  // Same articles as before, with the server's latest marks.
+  const latestById = new Map(latestItems.map((item) => [item.id, item]));
+  const items = shownItems.map((item) => latestById.get(item.id) ?? item);
+
+  // What the pill counts: articles held back, plus new ones further up the list.
+  const shownIds = new Set(shownItems.map((item) => item.id));
+  const heldBack = latestItems.filter((item) => !shownIds.has(item.id));
+  const newInList =
+    newSince && !isListTopVisible
+      ? items.filter((item) => item.fetchedAt > newSince)
+      : [];
+
+  function show(nextItems: ArticleItem[]) {
+    setShown({ key: Date.now(), items: nextItems });
+    setNewSince(null);
+
+    // The articles are on screen. Now the server updates the visit and the counts.
     startTransition(async () => {
-      setIsShowing(true);
       try {
         await loadNewItems();
         reloadCachedFeeds(queryClient);
       } catch (error) {
-        console.error("Couldn't load the new articles:", error);
+        console.error("Couldn't update the feed:", error);
       }
     });
   }
 
-  const newestItems = arrived.count > 0 ? arrived.items : initialItems;
-  // Articles already in the list need no pill while the reader is looking at them.
-  // Articles that aren't in the list yet always count, so none get missed.
-  const inListCount = isListTopVisible ? 0 : unseenCount;
-  const count = isShowing ? 0 : inListCount + arrived.count;
+  // The refresh button's way in: look for new articles, then show them.
+  async function checkAndShow() {
+    const { data } = await checkNow();
+    show(data && data.length > 0 ? data : latestItems);
+  }
 
   return {
-    items: isShowing ? newestItems : initialItems,
-    count,
-    sources: getSources(newestItems, count),
-    showNewItems,
+    items,
+    newItems: [...heldBack, ...newInList],
+    showNewItems: () => show(latestItems),
+    checkAndShow,
   };
 }

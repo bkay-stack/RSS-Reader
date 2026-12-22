@@ -17,8 +17,12 @@ function getStatusMessage(data?: RefreshResult) {
   return "";
 }
 
-export default function RefreshButton() {
-  const { mutate, isPending, isError, data } = useRefreshFeeds();
+type RefreshButtonProps = {
+  onNewItems: () => Promise<void>; // shows the articles the refresh found
+};
+
+export default function RefreshButton({ onNewItems }: RefreshButtonProps) {
+  const { mutate, isPending, isError, data } = useRefreshFeeds(onNewItems);
 
   function handleClick() {
     mutate();

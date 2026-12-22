@@ -15,6 +15,7 @@ type FeedHeaderProps = {
   view: FeedView;
   onViewChange: (view: FeedView) => void;
   onMarkAllRead: () => void;
+  onNewItems: () => Promise<void>; // the refresh button found new articles
 };
 
 export default function FeedHeader({
@@ -24,6 +25,7 @@ export default function FeedHeader({
   view,
   onViewChange,
   onMarkAllRead,
+  onNewItems,
 }: FeedHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 w-full border-b border-border px-3 sm:px-6 py-3 sm:py-4">
@@ -78,7 +80,7 @@ export default function FeedHeader({
         </button>
 
         {/* Refresh — icon only on mobile */}
-        <RefreshButton />
+        <RefreshButton onNewItems={onNewItems} />
 
         {/* Mark all — kept, tighter padding on mobile */}
         <MarkAllReadButton
