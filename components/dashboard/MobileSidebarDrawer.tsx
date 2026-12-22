@@ -2,7 +2,7 @@
 
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
-import { Menu, X, FileText, CheckCircle2, Search } from "lucide-react";
+import { Bookmark, Menu, X, FileText, CheckCircle2, Search } from "lucide-react";
 import Logo from "@/components/branding/logo";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import { formatCount } from "@/lib/formatCount";
@@ -73,6 +73,20 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
                 </span>
                 <span className="text-xs text-text-tertiary">
                   {formatCount(data.totalUnread)}
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/dashboard/saved"
+                onClick={closeMenu}
+                className={linkClass}>
+                <span className="flex items-center gap-2">
+                  <Bookmark size={16} />
+                  Saved
+                </span>
+                <span className="text-xs text-text-tertiary">
+                  {formatCount(data.savedCount)}
                 </span>
               </Link>
             </li>

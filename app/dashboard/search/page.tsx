@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { requireUser } from "@/lib/supabase/requireUser";
 import { createClient } from "@/lib/supabase/server";
 import SearchInput from "@/components/dashboard/SearchInput";
-import SearchResultsClient from "@/app/dashboard/search/SearchResultsClient";
+import ArticlesPage from "@/components/dashboard/feed/ArticlesPage";
 import { getFeedItems } from "@/components/dashboard/feed/getFeedItems";
 
 import type { ArticleItem } from "@/components/dashboard/feed/FeedItem";
@@ -86,7 +86,11 @@ export default async function SearchPage({
           No results for &ldquo;{query}&rdquo;.
         </p>
       ) : (
-        <SearchResultsClient items={results} />
+        <ArticlesPage
+          title="Search results"
+          summary={`${results.length} found`}
+          items={results}
+        />
       )}
     </>
   );
