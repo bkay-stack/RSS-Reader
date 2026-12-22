@@ -24,10 +24,8 @@
 
   --color-unread-indicator: #2563eb;
 
-  /* Fonts */
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  /* Fonts (sans and mono are set in app/layout.tsx) */
   --font-serif: "Georgia", "Charter", serif;
-  --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
 
   /* Typography */
   --text-xs: 0.6875rem;

@@ -3,16 +3,19 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/shared/theme/theme-provider";
 import "./globals.css";
 
+// "optional" stops the text changing size after it is on screen.
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
-  display: "swap",
+  display: "optional",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  display: "swap",
+  display: "optional",
+  fallback: ["monospace"],
 });
 
 export const metadata: Metadata = {
