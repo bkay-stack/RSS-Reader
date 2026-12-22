@@ -14,7 +14,10 @@ beforeEach(() => {
 });
 
 // A fake Supabase that remembers writes and answers reads from the sample data.
-function fakeSupabase({ failOn }: { failOn?: string } = {}) {
+function fakeSupabase({
+  failOn,
+  followed = [],
+}: { failOn?: string; followed?: string[] } = {}) {
   function from(table: string) {
     let action = "select";
     let names: string[] = [];
@@ -27,6 +30,13 @@ function fakeSupabase({ failOn }: { failOn?: string } = {}) {
         const feeds = feedsData.categories.flatMap((c) => c.feeds);
         return {
           data: feeds.map((f) => ({ id: f.feedUrl, feed_url: f.feedUrl })),
+          error: null,
+        };
+      }
+      // Reading the topics they have now, with the sources in each.
+      if (table === "categories" && action === "select" && names.length === 0) {
+        return {
+          data: followed.map((name) => ({ name, user_feeds: [{ id: "f1" }] })),
           error: null,
         };
       }
@@ -101,4 +111,27 @@ test("removes nothing if adding fails", async () => {
 
   expect(result).toEqual({ failed: ["Design"] });
   expect(calls.some((c) => c.action === "delete")).toBe(false);
+});
+
+test("leaves the sources alone in topics they already follow", async () => {
+  await saveTopics(
+    fakeSupabase({ followed: ["Frontend"] }),
+    user,
+    ["Frontend", "Design"],
+    { chosenByUser: true },
+  );
+
+  const rows = wrote("user_feeds", "upsert")?.value as { category_id: string }[];
+  expect(new Set(rows.map((row) => row.category_id))).toEqual(new Set(["Design"]));
+});
+
+test("only removes when every picked topic is already followed", async () => {
+  const supabase = fakeSupabase({ followed: ["Frontend", "Design"] });
+  const result = await saveTopics(supabase, user, ["Frontend"], {
+    chosenByUser: true,
+  });
+
+  expect(result).toEqual({ failed: [] });
+  expect(wrote("user_feeds", "upsert")).toBeUndefined();
+  expect(wrote("user_feeds", "delete")).toBeDefined();
 });

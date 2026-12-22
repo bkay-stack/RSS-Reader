@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import Discover from "@/components/dashboard/discover/Discover";
+import { getSources } from "@/components/dashboard/discover/getSources";
+import { requireUser } from "@/lib/supabase/requireUser";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Discover" };
 
-export default function DiscoverPage() {
-  return (
-    <section className="flex flex-1 flex-col px-6 max-w-3xl mx-auto w-full">
-      <div className="flex flex-col items-center gap-4 mb-6">Discover</div>
-    </section>
-  );
+export default async function DiscoverPage() {
+  const supabase = await createClient();
+  // Check the user and load the sources at the same time.
+  const [topics] = await Promise.all([getSources(supabase), requireUser()]);
+
+  return <Discover topics={topics} />;
 }
