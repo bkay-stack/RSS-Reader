@@ -4,8 +4,10 @@ import { ThemeProvider } from "@/components/shared/theme/theme-provider";
 import "./globals.css";
 
 // "optional" stops the text changing size after it is on screen.
+// "opsz" keeps headings the same width if a browser extension adds its own Inter.
 const inter = Inter({
   subsets: ["latin"],
+  axes: ["opsz"],
   variable: "--font-sans",
   display: "optional",
   fallback: ["system-ui", "sans-serif"],

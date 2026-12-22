@@ -1,17 +1,22 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { reloadCachedFeeds, setCachedRead } from "./feedCache";
 import { markAllRead, type ReadScope } from "@/lib/feed/readState";
 
 type MarkAllReadButtonProps = {
   unreadCount: number;
   scope?: ReadScope; // leave out for "everything"
+  onMarkAllRead?: () => void; // runs right away, before the save finishes
 };
 
 export default function MarkAllReadButton({
   unreadCount,
   scope,
+  onMarkAllRead,
 }: MarkAllReadButtonProps) {
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
@@ -22,10 +27,19 @@ export default function MarkAllReadButton({
 
     setStatus("");
     startTransition(async () => {
-      const result = await markAllRead(true, scope);
-      setError(result.error);
-      // Screen readers hear that it worked.
-      if (!result.error) setStatus("All items marked as read.");
+      onMarkAllRead?.();
+      try {
+        const result = await markAllRead(true, scope);
+        setError(result.error);
+        if (result.error) return;
+        // With a scope, only some articles changed, so load the list again.
+        if (scope) reloadCachedFeeds(queryClient);
+        else setCachedRead(queryClient, true);
+        // Screen readers hear that it worked.
+        setStatus("All items marked as read.");
+      } catch {
+        setError("Couldn't update. Try again.");
+      }
     });
   }
 

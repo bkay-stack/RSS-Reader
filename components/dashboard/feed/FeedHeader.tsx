@@ -14,6 +14,7 @@ type FeedHeaderProps = {
   onSortChange: (sort: SortOrder) => void;
   view: FeedView;
   onViewChange: (view: FeedView) => void;
+  onMarkAllRead: () => void;
 };
 
 export default function FeedHeader({
@@ -22,6 +23,7 @@ export default function FeedHeader({
   onSortChange,
   view,
   onViewChange,
+  onMarkAllRead,
 }: FeedHeaderProps) {
   return (
     <header className="flex items-center justify-between w-full border-b border-border px-3 sm:px-6 py-3 sm:py-4">
@@ -78,7 +80,10 @@ export default function FeedHeader({
         <RefreshButton />
 
         {/* Mark all — kept, tighter padding on mobile */}
-        <MarkAllReadButton unreadCount={unreadCount} />
+        <MarkAllReadButton
+          unreadCount={unreadCount}
+          onMarkAllRead={onMarkAllRead}
+        />
       </div>
     </header>
   );

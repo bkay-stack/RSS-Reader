@@ -1,6 +1,8 @@
 "use client";
 
 import { startTransition, useOptimistic } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { setCachedRead } from "./feedCache";
 import { setItemRead } from "@/lib/feed/readState";
 import type { FeedView } from "./feedView";
 
@@ -40,13 +42,19 @@ export default function FeedItemRow({
   view,
   children,
 }: FeedItemRowProps) {
-  // Shows the new value right away, while the server saves it.
+  const queryClient = useQueryClient();
+  // Shows the new value right away. If the save fails, it goes back by itself.
   const [shownIsRead, setShownIsRead] = useOptimistic(isRead);
 
   function saveRead(next: boolean) {
     startTransition(async () => {
       setShownIsRead(next);
-      await setItemRead(itemId, next);
+      try {
+        const { error } = await setItemRead(itemId, next);
+        if (!error) setCachedRead(queryClient, next, itemId);
+      } catch (error) {
+        console.error("Couldn't save the read mark:", error);
+      }
     });
   }
 
@@ -68,7 +76,7 @@ export default function FeedItemRow({
         title={toggleLabel}
         className={`group flex shrink-0 pl-3 pr-2 sm:pl-6 sm:pr-3 focus-visible:outline-2 focus-visible:outline-accent ${dotClasses[view]}`}>
         <span
-          className={`block w-2 h-2 rounded-full transition ${
+          className={`block w-2 h-2 rounded-full ${
             shownIsRead
               ? "border border-text-tertiary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
               : "bg-accent"
@@ -76,15 +84,15 @@ export default function FeedItemRow({
         />
       </button>
 
-      {/* Zones 2 + 3: the link, dimmed once read */}
+      {/* Zones 2 + 3: the link, very slightly dimmed once read */}
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
         onClick={handleOpen}
         onAuxClick={handleOpen}
-        className={`flex flex-1 min-w-0 pr-3 sm:pr-6 transition-opacity duration-300 ${linkClasses[view]} ${
-          shownIsRead ? "opacity-60" : ""
+        className={`flex flex-1 min-w-0 pr-3 sm:pr-6 ${linkClasses[view]} ${
+          shownIsRead ? "opacity-90" : ""
         }`}>
         {children}
       </a>

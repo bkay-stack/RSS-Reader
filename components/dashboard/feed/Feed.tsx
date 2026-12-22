@@ -1,10 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { GuestBanner } from "@/components/dashboard/GuestBanner";
 // import FeedHeader from "./FeedHeader";
-import NewItemsBanner from "./NewItemsBanner";
 // import FeedList from "./FeedList";
 import { getFeedItems } from "./getFeedItems";
-import { getUnreadCounts } from "./getUnreadCounts";
 import { getNewItemCount } from "./getNewItemCount";
 import FeedClient from "./FeedClient";
 import EmptyFeed from "./EmptyFeed";
@@ -23,10 +21,9 @@ export default async function Feed() {
   // When this list was built; the pill counts articles that arrive after it.
   const loadedAt = new Date().toISOString();
 
-  // Load the list and the counts at the same time.
-  const [items, unread, newCount, sidebar, hasChosen] = await Promise.all([
+  // Load everything at the same time. The sidebar data includes the unread total.
+  const [items, newCount, sidebar, hasChosen] = await Promise.all([
     getFeedItems(supabase, user.id),
-    getUnreadCounts(supabase),
     getNewItemCount(supabase),
     getSidebarData(),
     hasChosenTopics(supabase, user.id),
@@ -40,13 +37,13 @@ export default async function Feed() {
     <FeedClient
       userId={user.id}
       initialItems={items}
-      unreadCount={unread.total}
+      unreadCount={sidebar.totalUnread}
+      newCount={newCount}
+      loadedAt={loadedAt}
       emptyState={<EmptyFeed hasTopics={hasTopics} />}>
       {user.is_anonymous && <GuestBanner pendingEmail={user.new_email} />}
 
       {showTopicsPrompt && <TopicsPrompt />}
-
-      <NewItemsBanner count={newCount} loadedAt={loadedAt} />
     </FeedClient>
   );
 }
