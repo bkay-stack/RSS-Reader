@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useOptimistic, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import FeedHeader from "./FeedHeader";
 import FeedList from "./FeedList";
+import NewItemsBanner from "./NewItemsBanner";
 import type { ArticleItem } from "./FeedItem";
 import type { SortOrder } from "./getFeedItems";
 import type { FeedView } from "./feedView";
@@ -13,6 +14,8 @@ type FeedClientProps = {
   userId: string;
   initialItems: ArticleItem[];
   unreadCount: number;
+  newCount: number; // articles that arrived since the last visit
+  loadedAt: string; // when the server built the list
   emptyState: ReactNode; // shown when there are no articles
   children?: ReactNode;
 };
@@ -35,6 +38,8 @@ export default function FeedClient({
   userId,
   initialItems,
   unreadCount,
+  newCount,
+  loadedAt,
   emptyState,
   children,
 }: FeedClientProps) {
@@ -42,17 +47,22 @@ export default function FeedClient({
   // const [sort, setSort] = useState<SortOrder>("newest");
   const [view, setView] = useState<FeedView>("list");
 
-  const {
-    data: items,
-    isFetching,
-    isError,
-  } = useQuery({
+  // Mark all read: show every article as read right away, while the server saves it.
+  const [allRead, setAllRead] = useOptimistic(false);
+
+  // The server page already sends the newest articles, so only "oldest" is fetched here.
+  const { data, isFetching, isError } = useQuery({
     queryKey: ["feed-items", userId, sort],
     queryFn: () => fetchFeedItems(sort),
-    initialData: sort === "newest" ? initialItems : undefined,
+    enabled: sort === "oldest",
     staleTime: 30_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: initialItems,
   });
+
+  const loadedItems = sort === "newest" ? initialItems : (data ?? []);
+  const items = allRead
+    ? loadedItems.map((item) => ({ ...item, isRead: true }))
+    : loadedItems;
 
   return (
     <section className="mx-auto flex w-full flex-1 flex-col">
@@ -62,9 +72,16 @@ export default function FeedClient({
         onSortChange={setSort}
         view={view}
         onViewChange={setView}
+        onMarkAllRead={() => setAllRead(true)}
       />
 
       {children}
+
+      <NewItemsBanner
+        count={newCount}
+        loadedAt={loadedAt}
+        onLoaded={() => setSort("newest")}
+      />
 
       {isFetching && (
         <p role="status" className="text-sm text-text-secondary">
@@ -78,10 +95,10 @@ export default function FeedClient({
         </p>
       )}
 
-      {items?.length === 0 ? (
+      {items.length === 0 ? (
         emptyState
       ) : (
-        <FeedList items={items ?? []} view={view} />
+        <FeedList items={items} view={view} />
       )}
     </section>
   );
