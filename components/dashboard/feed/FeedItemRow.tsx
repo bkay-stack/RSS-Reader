@@ -68,13 +68,14 @@ export default function FeedItemRow({
 
   return (
     <article className={articleClasses[view]}>
-      {/* Zone 1: the dot is a button that flips read/unread */}
+      {/* Zone 1: the dot is a button that flips read/unread.
+          On phones, before: adds invisible space beside it to tap. */}
       <button
         type="button"
         onClick={() => saveRead(!shownIsRead)}
         aria-label={toggleLabel}
         title={toggleLabel}
-        className={`group flex shrink-0 pl-3 pr-2 sm:pl-6 sm:pr-3 focus-visible:outline-2 focus-visible:outline-accent ${dotClasses[view]}`}>
+        className={`group relative flex shrink-0 max-sm:pointer-coarse:before:absolute max-sm:pointer-coarse:before:inset-y-0 max-sm:pointer-coarse:before:left-0 max-sm:pointer-coarse:before:-right-4 pl-3 pr-2 sm:pl-6 sm:pr-3 focus-visible:outline-2 focus-visible:outline-accent ${dotClasses[view]}`}>
         <span
           className={`block w-2 h-2 rounded-full ${
             shownIsRead
