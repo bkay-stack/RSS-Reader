@@ -1,7 +1,7 @@
-// DRAFT: fill in every [bracketed] value before these pages go live.
+// The details shown on the Terms and Privacy pages.
 export const legalDetails = {
-  updated: "[date]",
-  operator: "[your name or company]",
-  contact: "[contact email]",
-  minimumAge: "[minimum age]",
+  updated: "22 December 2026",
+  operator: "Mr Zennet",
+  contact: "homoruyi1@gmail.com",
+  minimumAge: "18",
 };
