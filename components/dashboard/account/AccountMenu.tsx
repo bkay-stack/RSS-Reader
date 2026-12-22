@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { UserRound, Settings, LogOut, ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "@/lib/account/getAccount";
 
 export default function AccountMenu({ account }: { account: Account }) {
-  const supabase = useMemo(() => createClient(), []);
+  // In the browser this returns the same client every time.
+  const supabase = createClient();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isOpen, setIsOpen] = useState(false);
