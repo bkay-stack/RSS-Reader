@@ -4,19 +4,19 @@ import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUp } from "lucide-react";
 import SourceIcon from "@/components/dashboard/SourceIcon";
+import type { ArticleItem } from "./FeedItem";
 
 type NewItemsPillProps = {
-  count: number;
-  sources: string[]; // feeds the new articles came from
+  items: ArticleItem[]; // the new articles
   onShow: () => void; // puts the new articles on the page
 };
 
 // Floats over the feed when there are new articles. Click to jump to them.
-export default function NewItemsPill({
-  count,
-  sources,
-  onShow,
-}: NewItemsPillProps) {
+export default function NewItemsPill({ items, onShow }: NewItemsPillProps) {
+  const count = items.length;
+  // Up to three of the feeds they came from.
+  const sources = [...new Set(items.map((item) => item.source.name))].slice(0, 3);
+
   function handleClick(e: MouseEvent) {
     const main = e.currentTarget.closest("main");
 
@@ -47,17 +47,15 @@ export default function NewItemsPill({
           className="pointer-events-auto relative mx-3 mt-2 flex min-h-8 items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white shadow-lg sm:mt-3 sm:min-h-9 sm:gap-2 sm:px-4 sm:text-sm pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5 sm:pointer-coarse:before:-inset-y-1 transition duration-300 ease-out hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent starting:-translate-y-4 starting:opacity-0 motion-reduce:transition-none">
           <ArrowUp aria-hidden="true" className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
           {/* The icons need room, so very narrow screens leave them out. */}
-          {sources.length > 0 && (
-            <span className="hidden shrink-0 -space-x-1.5 @3xs:flex">
-              {sources.map((name) => (
-                <SourceIcon
-                  key={name}
-                  name={name}
-                  className="h-5 w-5 rounded-full border-2 border-accent text-[9px] sm:h-6 sm:w-6 sm:text-[10px]"
-                />
-              ))}
-            </span>
-          )}
+          <span className="hidden shrink-0 -space-x-1.5 @3xs:flex">
+            {sources.map((name) => (
+              <SourceIcon
+                key={name}
+                name={name}
+                className="h-5 w-5 rounded-full border-2 border-accent text-[9px] sm:h-6 sm:w-6 sm:text-[10px]"
+              />
+            ))}
+          </span>
           {count} new article{count !== 1 ? "s" : ""}
         </button>
       )}

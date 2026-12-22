@@ -12,7 +12,7 @@ function setup(state = {}) {
   vi.mocked(useRefreshFeeds).mockReturnValue({
     mutate, isPending: false, isError: false, data: undefined, ...state,
   } as unknown as ReturnType<typeof useRefreshFeeds>);
-  render(<RefreshButton />);
+  render(<RefreshButton onNewItems={async () => {}} />);
   return { mutate, button: screen.getByRole("button", { name: "Refresh posts" }) };
 }
 
