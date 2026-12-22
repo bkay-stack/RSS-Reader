@@ -43,10 +43,9 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}>
-      <head>
-        <SavedTextSize />
-      </head>
       <body className="h-full bg-bg-primary text-text-primary">
+        {/* Not in a <head> tag: hosts like Netlify add to <head>, which breaks hydration. */}
+        <SavedTextSize />
         <ThemeProvider>{children}</ThemeProvider>
         <ConnectionNotice />
       </body>
