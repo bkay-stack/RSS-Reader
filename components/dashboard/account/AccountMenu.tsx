@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { UserRound, Settings, LogOut, ChevronDown } from "lucide-react";
+import { UserRound, UserRoundPlus, Settings, LogOut, ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "@/lib/account/getAccount";
 import Avatar from "./Avatar";
@@ -112,12 +112,17 @@ export default function AccountMenu({ account }: { account: Account }) {
 
           {/* Menu actions */}
           <div className="space-y-1 py-2">
+            {/* Guests have no profile, so they get a way to sign up instead. */}
             <Link
-              href="/dashboard/profile"
+              href={account.isGuest ? "/auth/sign-up" : "/dashboard/profile"}
               onClick={closeMenu}
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              <UserRound className="h-4 w-4" />
-              Profile
+              {account.isGuest ? (
+                <UserRoundPlus className="h-4 w-4" />
+              ) : (
+                <UserRound className="h-4 w-4" />
+              )}
+              {account.isGuest ? "Create account" : "Profile"}
             </Link>
 
             <Link

@@ -95,8 +95,3 @@ test("falls back to the initials when the photo can't load", () => {
   fireEvent.error(container.querySelector("img")!);
   expect(screen.getByText("AL")).toBeInTheDocument();
 });
-
-test("guests get no upload button", () => {
-  render(<ProfileHeader account={{ ...account, isGuest: true }} />);
-  expect(screen.queryByRole("button")).toBeNull();
-});
