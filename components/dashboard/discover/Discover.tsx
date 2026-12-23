@@ -24,7 +24,7 @@ export default function Discover({ topics }: { topics: SourceTopic[] }) {
         </Link>
       </header>
 
-      <div className="flex flex-col gap-8 p-3 sm:p-6">
+      <div className="stagger-in flex flex-col gap-8 p-3 sm:p-6">
         {topics.map((topic) => (
           <TopicSources key={topic.name} topic={topic} />
         ))}
@@ -60,7 +60,7 @@ function TopicSources({ topic: { name, sources } }: { topic: SourceTopic }) {
 
 function SourceCard({ source }: { source: Source }) {
   return (
-    <li className="flex items-start gap-3 rounded-lg border border-border p-3 sm:p-4">
+    <li className="flex items-start gap-3 rounded-lg border border-border p-3 transition motion-safe:hover:-translate-y-0.5 hover:shadow-md sm:p-4">
       <SourceIcon name={source.name} className="h-8 w-8 rounded text-sm" />
 
       <div className="min-w-0 flex-1">

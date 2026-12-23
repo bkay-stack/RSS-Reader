@@ -48,7 +48,7 @@ export default function UpdatePasswordForm() {
   const isBusy = isSubmitting || isRedirecting;
 
   return (
-    <div className="w-full max-w-md flex flex-col items-center">
+    <div className="stagger-in w-full max-w-md flex flex-col items-center">
       {/* Lock icon */}
       <div className="flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full mb-4 bg-accent">
         <Lock size={28} className="text-white" />

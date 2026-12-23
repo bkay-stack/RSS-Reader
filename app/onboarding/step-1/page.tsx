@@ -20,7 +20,7 @@ export default async function OnboardingStep1Page() {
 
       <section className="flex flex-1 flex-col px-6 max-w-3xl mx-auto w-full">
         <div className="flex flex-1 flex-col gap-6">
-          <div>
+          <div className="rise-in">
             <h1 className="text-2xl font-bold">What do you want to read?</h1>
             <p className="mt-2 text-text-secondary">
               Pick a few topics that you are interested in and you can always

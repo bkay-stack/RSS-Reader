@@ -60,7 +60,7 @@ export default function CategoryPicker({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="stagger-in flex flex-wrap gap-2">
         {CATEGORY_NAMES.map((name) => {
           const Icon = CATEGORY_ICONS[name] ?? DEFAULT_ICON;
           const isChecked = selected.includes(name);

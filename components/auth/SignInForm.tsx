@@ -62,7 +62,7 @@ export default function SignInForm({ linkError }: { linkError?: string }) {
   const isBusy = isSubmitting || isRedirecting;
 
   return (
-    <div className="w-full max-w-md bg-surface border border-border rounded-xl shadow-md p-8">
+    <div className="rise-in w-full max-w-md bg-surface border border-border rounded-xl shadow-md p-8">
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-text-primary">Welcome back</h1>
@@ -74,7 +74,7 @@ export default function SignInForm({ linkError }: { linkError?: string }) {
 
       {/* Auth error */}
       {authError && (
-        <div className="mb-4 p-3 rounded-md bg-error/10 border border-error">
+        <div className="rise-in mb-4 p-3 rounded-md bg-error/10 border border-error">
           <p role="alert" className="text-xs text-error">{authError}</p>
         </div>
       )}

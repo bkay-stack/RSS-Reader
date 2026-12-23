@@ -20,7 +20,7 @@ const articleClasses: Record<FeedView, string> = {
   list: "flex border-b border-border hover:bg-bg-secondary transition-colors",
   compact:
     "flex border-b border-border hover:bg-bg-secondary transition-colors",
-  card: "flex min-w-0 rounded-lg border border-border hover:bg-bg-secondary transition-colors",
+  card: "flex min-w-0 rounded-lg border border-border hover:bg-bg-secondary transition motion-safe:hover:-translate-y-0.5 hover:shadow-md",
 };
 
 const dotClasses: Record<FeedView, string> = {

@@ -103,7 +103,7 @@ export default function SignUpForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-surface border border-border rounded-xl shadow-md p-8">
+    <div className="rise-in w-full max-w-md bg-surface border border-border rounded-xl shadow-md p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-text-primary">
           Create your account
@@ -115,14 +115,14 @@ export default function SignUpForm() {
 
       {/* Auth error */}
       {authError && (
-        <div className="mb-4 p-3 rounded-md bg-error/10 border border-error">
+        <div className="rise-in mb-4 p-3 rounded-md bg-error/10 border border-error">
           <p role="alert" className="text-xs text-error">{authError}</p>
         </div>
       )}
 
       {/* Success message */}
       {successMessage && (
-        <div className="mb-4 p-3 rounded-md bg-success/10 border border-success">
+        <div className="rise-in mb-4 p-3 rounded-md bg-success/10 border border-success">
           <p role="status" className="text-xs text-success">{successMessage}</p>
         </div>
       )}

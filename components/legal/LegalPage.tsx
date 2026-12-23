@@ -10,7 +10,7 @@ export default function LegalPage({ title, intro, children }: LegalPageProps) {
   return (
     <div className="flex min-h-screen flex-col">
       <Nav />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-10 text-text-secondary leading-relaxed">
+      <main className="stagger-in mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-6 py-10 text-text-secondary leading-relaxed">
         <header className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold text-text-primary">{title}</h1>
           <p className="text-sm">Last updated: {legalDetails.updated}</p>

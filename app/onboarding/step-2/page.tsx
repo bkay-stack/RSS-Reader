@@ -10,7 +10,7 @@ export default function OnboardingStep2Page() {
       <ProgressTracker currentStep={2} totalSteps={2} />
 
       <section className="flex flex-1 flex-col px-6 max-w-3xl mx-auto w-full">
-        <div className="flex flex-col  gap-4 mb-6">
+        <div className="stagger-in flex flex-col  gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-bold">Your feed is ready!</h1>
             <p className="text-text-secondary mt-2">

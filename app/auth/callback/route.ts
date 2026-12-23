@@ -8,6 +8,9 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const requestedNext = searchParams.get("next");
 
+  let reason =
+    searchParams.get("error_description") ?? "no code in the callback link";
+
   if (code) {
     const supabase = await createClient();
 
@@ -61,7 +64,11 @@ export async function GET(request: Request) {
 
       return NextResponse.redirect(new URL(next, redirectOrigin));
     }
+
+    reason = error.message;
   }
+
+  console.error("Google or GitHub sign-in failed:", reason);
 
   return NextResponse.redirect(`${origin}/auth/sign-in?error=callback_failed`);
 }

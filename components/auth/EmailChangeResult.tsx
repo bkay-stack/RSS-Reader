@@ -25,7 +25,7 @@ export default function EmailChangeResult({
   const { title, text } = RESULTS[status];
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-4 text-center">
+    <div className="stagger-in flex w-full max-w-md flex-col items-center gap-4 text-center">
       <h1 className="text-xl font-semibold text-text-primary sm:text-2xl">
         {title}
       </h1>

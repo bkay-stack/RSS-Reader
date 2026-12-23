@@ -6,7 +6,7 @@ export default function FormMessage({ error, success }: FormMessageProps) {
     return (
       <p
         role="alert"
-        className="rounded-md border border-error bg-error/10 p-3 text-xs text-error">
+        className="rise-in rounded-md border border-error bg-error/10 p-3 text-xs text-error">
         {error}
       </p>
     );
@@ -16,7 +16,7 @@ export default function FormMessage({ error, success }: FormMessageProps) {
     return (
       <p
         role="status"
-        className="rounded-md border border-success bg-success/10 p-3 text-xs text-success">
+        className="rise-in rounded-md border border-success bg-success/10 p-3 text-xs text-success">
         {success}
       </p>
     );

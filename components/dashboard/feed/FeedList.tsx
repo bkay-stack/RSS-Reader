@@ -15,7 +15,7 @@ const layoutClasses: Record<FeedView, string> = {
 
 export default function FeedList({ items, view }: FeedListProps) {
   return (
-    <div className={layoutClasses[view]}>
+    <div className={`stagger-in ${layoutClasses[view]}`}>
       {items.map((item) => (
         <FeedItem key={item.id} item={item} view={view} />
       ))}
