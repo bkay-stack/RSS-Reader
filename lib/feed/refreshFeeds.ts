@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { claimFeedsToFetch } from "@/lib/feed/claimFeedsToFetch";
 import { fetchAllFeeds } from "@/lib/feed/fetchAllFeeds";
 import { storeFeedItems } from "@/lib/feed/storeFeedItems";
 
@@ -35,8 +36,12 @@ export async function refreshFeeds(): Promise<RefreshResult> {
 
   // 3. Fetch and save
   try {
-    const results = await fetchAllFeeds(supabase, rows.map(toFeedId));
-    const newCount = await storeFeedItems(createAdminClient(), results);
+    const admin = createAdminClient();
+    const feedIds = await claimFeedsToFetch(admin, rows.map(toFeedId));
+    if (feedIds.length === 0) return { newCount: 0 };
+
+    const results = await fetchAllFeeds(supabase, feedIds);
+    const newCount = await storeFeedItems(admin, results);
     return { newCount };
   } catch (err) {
     console.error("refreshFeeds failed:", err);
