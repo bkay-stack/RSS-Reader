@@ -5,7 +5,7 @@ function Stat({ label, value }: { label: string; value: number | null }) {
     <div className="flex flex-col-reverse items-center justify-end gap-1 px-2 text-center">
       <dt className="text-xs text-text-secondary">{label}</dt>
       {/* On phones, large text stops growing before the numbers touch. */}
-      <dd className="text-2xl max-sm:text-[length:min(var(--text-2xl),9vw)] font-semibold text-text-primary">
+      <dd className="text-2xl max-sm:text-[min(var(--text-2xl),9vw)] font-semibold text-text-primary">
         {value?.toLocaleString("en-US") ?? "–"}
       </dd>
     </div>
