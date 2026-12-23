@@ -1,10 +1,12 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { changeEmail, changePassword } from "./auth.service";
+import { changeEmail, changePassword, signInWithGoogle } from "./auth.service";
 
 const auth = vi.hoisted(() => ({
   getUser: vi.fn(),
   signInWithPassword: vi.fn(),
   updateUser: vi.fn(),
+  linkIdentity: vi.fn(),
+  signInWithOAuth: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth }) }));
@@ -64,4 +66,24 @@ test("sends email-change links back to the result page", async () => {
         "http://localhost:3000/auth/confirm?next=%2Fauth%2Femail-change",
     },
   );
+});
+
+test("links Google to a guest, so their data stays", async () => {
+  auth.getUser.mockResolvedValue({ data: { user: { is_anonymous: true } } });
+  auth.linkIdentity.mockResolvedValue({ error: null });
+
+  await signInWithGoogle();
+
+  expect(auth.linkIdentity).toHaveBeenCalledOnce();
+  expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+});
+
+test("signs a guest in to their existing account when they choose to", async () => {
+  auth.getUser.mockResolvedValue({ data: { user: { is_anonymous: true } } });
+  auth.signInWithOAuth.mockResolvedValue({ error: null });
+
+  await signInWithGoogle({ leaveGuest: true });
+
+  expect(auth.signInWithOAuth).toHaveBeenCalledOnce();
+  expect(auth.linkIdentity).not.toHaveBeenCalled();
 });

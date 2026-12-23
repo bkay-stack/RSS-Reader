@@ -32,7 +32,10 @@ export default async function SignInPage({
     <>
       <Nav />
       <div className="min-h-screen bg-bg-secondary flex justify-center items-center px-4">
-        <SignInForm linkError={error ? LINK_ERRORS.get(error) : undefined} />
+        <SignInForm
+          linkError={error ? LINK_ERRORS.get(error) : undefined}
+          accountExists={error === "account_exists"}
+        />
       </div>
     </>
   );

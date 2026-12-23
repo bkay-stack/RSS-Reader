@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
-import { signInWithEmail } from "@/lib/supabase/auth.service";
+import { signInWithEmail, signInWithGoogle } from "@/lib/supabase/auth.service";
 import { signinSchema } from "@/lib/validation/auth.schema";
 import SignInForm from "./SignInForm";
 
@@ -72,4 +72,24 @@ test("reveals the password", async () => {
 test("shows a link error from the page", () => {
   render(<SignInForm linkError="Link expired" />);
   expect(screen.getByRole("alert")).toHaveTextContent("Link expired");
+});
+
+test("lets a guest switch to the account their Google login already has", async () => {
+  vi.mocked(signInWithGoogle).mockResolvedValue({ data: null, error: null });
+  render(<SignInForm accountExists />);
+
+  expect(screen.getByRole("status")).toHaveTextContent("won't move over");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Sign in to my account" }),
+  );
+
+  expect(signInWithGoogle).toHaveBeenCalledWith({ leaveGuest: true });
+});
+
+test("the normal Google button keeps guest data", async () => {
+  vi.mocked(signInWithGoogle).mockResolvedValue({ data: null, error: null });
+  render(<SignInForm />);
+  await userEvent.click(screen.getByRole("button", { name: "Google" }));
+
+  expect(signInWithGoogle).toHaveBeenCalledWith({ leaveGuest: false });
 });

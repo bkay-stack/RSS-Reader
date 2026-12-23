@@ -81,19 +81,22 @@ export const signInWithEmail = async (
 };
 
 //  Google OAuth
-export const signInWithGoogle = async (): Promise<AuthResult<null>> => {
+export const signInWithGoogle = async ({
+  leaveGuest = false,
+}: { leaveGuest?: boolean } = {}): Promise<AuthResult<null>> => {
   try {
     const supabase = createClient();
 
     // A guest must LINK Google to their existing user (same ID, data stays).
     // Normal sign-in would create a different user and orphan their feeds.
+    // leaveGuest skips that, for a Google account that already has its own user.
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const isGuest = user?.is_anonymous === true;
+    const shouldLink = user?.is_anonymous === true && !leaveGuest;
 
     const options = {
-      redirectTo: isGuest
+      redirectTo: shouldLink
         ? `${window.location.origin}/auth/callback?next=${encodeURIComponent("/dashboard")}`
         : `${window.location.origin}/auth/callback`,
       queryParams: {
@@ -102,7 +105,7 @@ export const signInWithGoogle = async (): Promise<AuthResult<null>> => {
       },
     };
 
-    const { error } = isGuest
+    const { error } = shouldLink
       ? await supabase.auth.linkIdentity({ provider: "google", options })
       : await supabase.auth.signInWithOAuth({ provider: "google", options });
 

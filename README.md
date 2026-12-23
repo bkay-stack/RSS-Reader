@@ -217,6 +217,7 @@ Guest accounts are free to make, so a bot could make thousands. To add a check w
 
 - The daily digest email works, but only for a test account until the site has its own domain. See [Daily digest email](#daily-digest-email).
 - Search shows the 20 best matches. There is no "load more" there.
+- Guests whose Google login already has an account can switch to it, but what they saved as a guest stays behind.
 - Guests who sign in with GitHub start with a new account, without what they saved as a guest.
 
 ## Credits
