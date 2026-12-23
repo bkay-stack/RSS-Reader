@@ -1,9 +1,11 @@
 import type { User } from "@supabase/supabase-js";
+import { getPhotoUrl } from "./profilePhoto";
 
 export type Account = {
   name: string;
   email: string;
   initials: string;
+  photoUrl: string | null;
   isGuest: boolean;
 };
 
@@ -30,5 +32,11 @@ export function getAccount(user: User): Account {
 
   const name = isGuest ? "Guest" : savedName || email.split("@")[0] || "Reader";
 
-  return { name, email, initials: getInitials(name), isGuest };
+  return {
+    name,
+    email,
+    initials: getInitials(name),
+    photoUrl: getPhotoUrl(user.user_metadata?.photo_version),
+    isGuest,
+  };
 }

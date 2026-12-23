@@ -17,6 +17,7 @@ test("uses the name from sign-up", () => {
     name: "Ada King Lovelace",
     email: "ada@example.com",
     initials: "AL",
+    photoUrl: null,
     isGuest: false,
   });
 });
@@ -29,6 +30,19 @@ test("falls back to the provider's name, then the email", () => {
     name: "sam",
     initials: "S",
   });
+});
+
+test("gives each new photo its own address", () => {
+  const withVersion = (photo_version: unknown) =>
+    getAccount(makeUser({ user_metadata: { photo_version } })).photoUrl;
+
+  expect(withVersion("a1")).toBe("/api/profile-photo?v=a1");
+  // Users can edit this value themselves, so it must stay inside the address.
+  expect(withVersion("a&b=//evil.com")).toBe(
+    "/api/profile-photo?v=a%26b%3D%2F%2Fevil.com",
+  );
+  expect(withVersion(null)).toBeNull();
+  expect(withVersion(42)).toBeNull();
 });
 
 test("shows guests as Guest, even with a sign-up waiting", () => {

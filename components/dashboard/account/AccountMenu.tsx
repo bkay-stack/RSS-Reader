@@ -5,6 +5,7 @@ import Link from "next/link";
 import { UserRound, Settings, LogOut, ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "@/lib/account/getAccount";
+import Avatar from "./Avatar";
 
 export default function AccountMenu({ account }: { account: Account }) {
   // In the browser this returns the same client every time.
@@ -80,9 +81,11 @@ export default function AccountMenu({ account }: { account: Account }) {
         aria-haspopup="true"
         aria-label="Open account menu"
         className="flex cursor-pointer items-center gap-2 rounded-lg p-2 transition-colors hover:bg-bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-bg-tertiary">
-          <UserRound className="h-4 w-4 text-text-secondary" />
-        </div>
+        <Avatar
+          photoUrl={account.photoUrl}
+          fallback={<UserRound className="h-4 w-4 text-text-secondary" />}
+          className="h-8 w-8"
+        />
 
         <ChevronDown
           className={`h-4 w-4 text-text-secondary transition-transform duration-200 ${

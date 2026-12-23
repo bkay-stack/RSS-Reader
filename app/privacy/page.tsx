@@ -24,6 +24,12 @@ export default function PrivacyPage() {
             password for those services.
           </li>
           <li>
+            <strong>Your profile photo, if you add one:</strong> a small copy
+            of it, without hidden details such as where it was taken. Other
+            users can&apos;t see it, and you can remove it on your profile at
+            any time.
+          </li>
+          <li>
             <strong>Your reading:</strong> the topics and feeds you follow,
             which articles you read or saved and when, and when you last opened
             your feed.
@@ -66,8 +72,8 @@ export default function PrivacyPage() {
       <LegalSection title="Who else handles it">
         <ul>
           <li>
-            <strong>Supabase</strong> runs our sign-in and database. The
-            database is in Ireland.
+            <strong>Supabase</strong> runs our sign-in, database and photo
+            storage. The database is in Ireland.
           </li>
           <li>
             <strong>Netlify</strong> hosts the website and may handle requests
