@@ -79,11 +79,11 @@ export default async function SearchPage({
       </Suspense>
 
       {query.length < 2 ? (
-        <p className="px-3 py-2 sm:px-6 sm:py-4 text-text-secondary">
+        <p className="rise-in px-3 py-2 sm:px-6 sm:py-4 text-text-secondary">
           Type at least 2 characters to search.
         </p>
       ) : results.length === 0 ? (
-        <p className="px-3 py-2 sm:px-6 sm:py-4 text-text-secondary">
+        <p className="rise-in px-3 py-2 sm:px-6 sm:py-4 text-text-secondary">
           No results for &ldquo;{query}&rdquo;.
         </p>
       ) : (

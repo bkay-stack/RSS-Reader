@@ -9,7 +9,7 @@ export default async function PasswordSettingsPage() {
   const user = await requireUser();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="stagger-in flex flex-col gap-6">
       <PageHeader
         title="Password"
         description="Change the password you sign in with."

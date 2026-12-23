@@ -5,7 +5,7 @@ export default function RootError({ retry }: { retry: () => void }) {
   return (
     <main
       role="alert"
-      className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+      className="stagger-in flex flex-col items-center gap-3 px-6 py-16 text-center">
       <h1 className="text-lg font-semibold">Something went wrong</h1>
       <p className="text-sm text-text-secondary">
         This is on our side. Please try again in a moment.

@@ -93,7 +93,7 @@ export default function AccountMenu({ account }: { account: Account }) {
 
       {/* Dropdown card */}
       {isOpen && (
-        <div className="absolute right-0 z-50 mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface p-2 shadow-lg">
+        <div className="pop-in absolute right-0 z-50 origin-top-right mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-surface p-2 shadow-lg">
           {/* Account information */}
           <div className="border-b border-border px-3 py-3">
             <p className="truncate text-sm font-medium text-text-primary">

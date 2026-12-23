@@ -15,7 +15,7 @@ export default function EmptyState({
   linkLabel,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+    <div className="stagger-in flex flex-col items-center gap-3 px-6 py-16 text-center">
       <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
       <p className="max-w-sm text-sm text-text-secondary">{text}</p>
       <Link

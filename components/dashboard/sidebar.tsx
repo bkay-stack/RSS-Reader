@@ -113,7 +113,7 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
                 {/* Feeds in this category */}
 
                 {isOpen && (
-                  <ul className="hidden lg:flex flex-col gap-0.5 mt-1 ml-3">
+                  <ul className="rise-in hidden lg:flex flex-col gap-0.5 mt-1 ml-3">
                     {category.feeds.map((feed) => (
                       <li
                         key={feed.id}

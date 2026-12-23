@@ -9,7 +9,7 @@ export default async function EmailSettingsPage() {
   const user = await requireUser();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="stagger-in flex flex-col gap-6">
       <PageHeader
         title="Email address"
         description="We'll send a link to confirm the new address."

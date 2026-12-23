@@ -19,7 +19,7 @@ export default function DashboardError({ reset }: DashboardErrorProps) {
   }
 
   return (
-    <div role="alert" className="p-6 text-sm text-text-secondary">
+    <div role="alert" className="rise-in p-6 text-sm text-text-secondary">
       <p>Something went wrong loading your feed.</p>
       <button type="button" onClick={handleRetry} className="mt-2 underline">
         Try again

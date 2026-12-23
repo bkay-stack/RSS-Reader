@@ -15,7 +15,7 @@ export default async function TopicsPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="stagger-in flex flex-col gap-6">
       <PageHeader
         title="Your topics"
         description="Your feed only shows articles from the topics you pick."

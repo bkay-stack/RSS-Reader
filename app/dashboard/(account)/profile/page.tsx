@@ -21,7 +21,7 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="stagger-in flex flex-col gap-5">
       <PageHeader
         title="Profile"
         description="Your account and reading activity."

@@ -20,7 +20,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero */}
-      <section className="flex flex-col items-center justify-center text-center px-6 py-10 gap-6 max-w-3xl mx-auto w-full">
+      <section className="stagger-in flex flex-col items-center justify-center text-center px-6 py-10 gap-6 max-w-3xl mx-auto w-full">
         {/* Badge */}
         <div className="flex items-center gap-2 bg-accent-subtle text-accent text-sm px-4 py-2 rounded-full border border-accent">
           <FiRss size={14} />
