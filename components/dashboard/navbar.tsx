@@ -45,7 +45,7 @@ export default function DashboardNavbar({
           </Suspense>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <StarredLink />
+            <StarredLink count={sidebar.starredCount} />
             <AccountMenu account={account} />
           </div>
         </div>

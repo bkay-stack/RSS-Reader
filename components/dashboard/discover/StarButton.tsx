@@ -3,7 +3,7 @@
 import { startTransition, useOptimistic, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Star } from "lucide-react";
-import { STARRED_COUNT_KEY } from "@/components/dashboard/starred/starredCount";
+import { NEW_STARRED_COUNT_KEY } from "@/components/dashboard/starred/starredCount";
 import { setFeedStarred } from "@/lib/topics/setFeedStarred";
 
 type StarButtonProps = {
@@ -26,7 +26,7 @@ export default function StarButton({ feedUrl, name, isStarred }: StarButtonProps
       try {
         const { error } = await setFeedStarred(feedUrl, next);
         setHasFailed(error !== null);
-        await queryClient.invalidateQueries({ queryKey: STARRED_COUNT_KEY });
+        await queryClient.invalidateQueries({ queryKey: NEW_STARRED_COUNT_KEY });
       } catch (error) {
         console.error("Couldn't star the source:", error);
         setHasFailed(true);

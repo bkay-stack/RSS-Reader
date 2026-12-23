@@ -9,7 +9,7 @@ test("the phone menu links to Saved, search, Digest and Discover", async () => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
-  render(<MobileSidebarDrawer data={{ totalUnread: 3, savedCount: 0, categories: [] }} />);
+  render(<MobileSidebarDrawer data={{ totalUnread: 3, savedCount: 0, starredCount: 0, categories: [] }} />);
   expect(screen.queryByRole("link", { name: "Search" })).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
