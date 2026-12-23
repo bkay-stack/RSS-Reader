@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 
+import { CaptchaError, getCaptchaToken } from "@/lib/auth/captcha";
 import { EMAIL_CHANGE_PATH } from "@/lib/auth/emailChange";
 import type {
   TSignUpSchema,
@@ -13,6 +14,12 @@ type AuthResult<T> = {
   error: string | null;
 };
 
+// What to show when a request throws.
+const getMessage = (error: unknown) =>
+  error instanceof CaptchaError
+    ? error.message
+    : "Something went wrong. Please try again.";
+
 //  Sign Up
 export const signUpWithEmail = async (
   input: TSignUpSchema,
@@ -24,6 +31,7 @@ export const signUpWithEmail = async (
       email: input.email,
       password: input.password,
       options: {
+        captchaToken: await getCaptchaToken(),
         data: {
           full_name: input.name,
         },
@@ -46,8 +54,8 @@ export const signUpWithEmail = async (
       data: { message: "Check your email to confirm your account." },
       error: null,
     };
-  } catch {
-    return { data: null, error: "Something went wrong. Please try again." };
+  } catch (error) {
+    return { data: null, error: getMessage(error) };
   }
 };
 
@@ -61,13 +69,14 @@ export const signInWithEmail = async (
     const { error } = await supabase.auth.signInWithPassword({
       email: input.email,
       password: input.password,
+      options: { captchaToken: await getCaptchaToken() },
     });
 
     if (error) return { data: null, error: error.message };
 
     return { data: { message: "Signed in successfully." }, error: null };
-  } catch {
-    return { data: null, error: "Something went wrong. Please try again." };
+  } catch (error) {
+    return { data: null, error: getMessage(error) };
   }
 };
 
@@ -147,6 +156,7 @@ export const requestPasswordReset = async (
     const next = encodeURIComponent("/auth/update-password");
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      captchaToken: await getCaptchaToken(),
       redirectTo: `${window.location.origin}/auth/confirm?next=${next}`,
     });
 
@@ -159,8 +169,8 @@ export const requestPasswordReset = async (
       },
       error: null,
     };
-  } catch {
-    return { data: null, error: "Something went wrong. Please try again." };
+  } catch (error) {
+    return { data: null, error: getMessage(error) };
   }
 };
 
@@ -199,6 +209,7 @@ export const changePassword = async ({
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: user.email,
       password: currentPassword,
+      options: { captchaToken: await getCaptchaToken() },
     });
 
     if (signInError) {
@@ -225,8 +236,8 @@ export const changePassword = async ({
       },
       error: null,
     };
-  } catch {
-    return { data: null, error: "Something went wrong. Please try again." };
+  } catch (error) {
+    return { data: null, error: getMessage(error) };
   }
 };
 
@@ -269,12 +280,14 @@ export const signInAsGuest = async (): Promise<AuthResult<null>> => {
     } = await supabase.auth.getUser();
     if (user) return { data: null, error: null };
 
-    const { error } = await supabase.auth.signInAnonymously();
+    const { error } = await supabase.auth.signInAnonymously({
+      options: { captchaToken: await getCaptchaToken() },
+    });
     if (error) return { data: null, error: error.message };
 
     return { data: null, error: null };
-  } catch {
-    return { data: null, error: "Something went wrong. Please try again." };
+  } catch (error) {
+    return { data: null, error: getMessage(error) };
   }
 };
 

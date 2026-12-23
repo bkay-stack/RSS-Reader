@@ -3,6 +3,7 @@ import SourceIcon from "@/components/dashboard/SourceIcon";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import AddSourceForm from "./AddSourceForm";
 import FollowButton from "./FollowButton";
+import StarButton from "./StarButton";
 import type { Source, SourceTopic } from "./getSources";
 
 type DiscoverProps = {
@@ -21,7 +22,7 @@ export default function Discover({ topics, ownTopicNames, isGuest }: DiscoverPro
             Discover
           </h1>
           <p className="text-sm text-text-secondary">
-            Follow the sources you want in your feed.
+            Follow the sources you want in your feed, and star your favourites.
           </p>
         </div>
         <Link
@@ -96,6 +97,13 @@ function SourceCard({ source }: { source: Source }) {
         </p>
       </div>
 
+      {source.isFollowed && (
+        <StarButton
+          feedUrl={source.feedUrl}
+          name={source.name}
+          isStarred={source.isStarred}
+        />
+      )}
       <FollowButton
         feedUrl={source.feedUrl}
         name={source.name}

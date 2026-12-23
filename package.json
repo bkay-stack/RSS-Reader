@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "fetch-feeds": "tsx scripts/fetch-feeds.ts",
+    "send-digests": "tsx scripts/send-digests.ts",
     "seed-feeds": "tsx scripts/seed-feeds.ts"
   },
   "dependencies": {

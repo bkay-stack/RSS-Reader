@@ -44,6 +44,7 @@ test("changes the password after checking the current one", async () => {
   expect(auth.signInWithPassword).toHaveBeenCalledWith({
     email: "ada@example.com",
     password: "old",
+    options: { captchaToken: undefined }, // the CAPTCHA is off
   });
   expect(auth.updateUser).toHaveBeenCalledWith({
     password: "Passw0rd!23",

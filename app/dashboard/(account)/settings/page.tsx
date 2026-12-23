@@ -24,22 +24,12 @@ import {
 import Link from "next/link";
 import { logout } from "@/app/auth/actions";
 import FontSizeSetting from "@/components/dashboard/account/settings/FontSizeSetting";
+import DigestSetting from "@/components/dashboard/account/settings/DigestSetting";
+import SettingSwitch from "@/components/dashboard/account/settings/SettingSwitch";
+import SettingsSection from "@/components/dashboard/account/settings/SettingsSection";
 import SyncStatus from "@/components/dashboard/account/settings/SyncStatus";
 import { useSettings } from "@/components/shared/SettingsProvider";
 import type { Settings } from "@/lib/settings";
-
-type SettingsSectionProps = {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-};
-
-type SettingSwitchProps = {
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-};
 
 type SettingRowProps = {
   icon: ReactNode;
@@ -49,9 +39,6 @@ type SettingRowProps = {
 };
 
 /* ---------- Shared styles (colors read CSS variables directly) ---------- */
-
-const cardStyles =
-  "overflow-hidden rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-sm";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-surface)]";
@@ -70,53 +57,6 @@ const btnDanger = `${pressable} focus-visible:outline-none focus-visible:ring-2 
 const btnDangerSolid = `${pressable} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-error)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-surface)] bg-[color:var(--color-error)] text-[color:var(--color-bg-primary)] shadow-sm hover:opacity-90`;
 
 /* ---------- Small components ---------- */
-
-function SettingsSection({ title, icon, children }: SettingsSectionProps) {
-  return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-2 px-1">
-        <span className="text-accent">{icon}</span>
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-          {title}
-        </h2>
-      </div>
-
-      <div className={cardStyles}>{children}</div>
-    </section>
-  );
-}
-
-function SettingSwitch({
-  title,
-  description,
-  checked,
-  onChange,
-}: SettingSwitchProps) {
-  return (
-    <div className="flex items-center justify-between gap-4 p-4">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-text-primary">{title}</p>
-        <p className="mt-1 text-xs text-text-secondary">{description}</p>
-      </div>
-
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={title}
-        onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-transparent ${pressable} ${focusRing} ${
-          checked ? "bg-accent" : "bg-text-tertiary"
-        }`}>
-        <span
-          className={`h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-200 ${
-            checked ? "translate-x-5" : "translate-x-0.5"
-          }`}
-        />
-      </button>
-    </div>
-  );
-}
 
 function SettingRow({
   icon,
@@ -414,6 +354,8 @@ export default function SettingsPage() {
         />
 
       </SettingsSection>
+
+      <DigestSetting />
 
       {/* 3. Account & Security */}
       <SettingsSection

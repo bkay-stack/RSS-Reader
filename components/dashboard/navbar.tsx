@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import type { SidebarData } from "./getSidebarData";
 import SearchInput from "./SearchInput";
 import { navLinks } from "./navLinks";
+import StarredLink from "./starred/StarredLink";
 import AccountMenu from "./account/AccountMenu";
 import type { Account } from "@/lib/account/getAccount";
 
@@ -43,8 +44,10 @@ export default function DashboardNavbar({
             <SearchInput className="hidden md:flex" />
           </Suspense>
 
-          {/* Profile */}
-          <AccountMenu account={account} />
+          <div className="flex items-center gap-1 sm:gap-2">
+            <StarredLink />
+            <AccountMenu account={account} />
+          </div>
         </div>
       </div>
     </nav>
