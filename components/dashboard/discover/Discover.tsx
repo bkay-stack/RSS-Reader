@@ -22,7 +22,9 @@ export default function Discover({ topics, ownTopicNames, isGuest }: DiscoverPro
             Discover
           </h1>
           <p className="text-sm text-text-secondary">
-            Follow the sources you want in your feed, and star your favourites.
+            {isGuest
+              ? "Follow the sources you want in your feed."
+              : "Follow the sources you want in your feed, and star your favourites."}
           </p>
         </div>
         <Link
@@ -38,21 +40,23 @@ export default function Discover({ topics, ownTopicNames, isGuest }: DiscoverPro
             <Link href="/auth/sign-up" className="font-medium text-accent hover:underline">
               Create an account
             </Link>{" "}
-            to add your own sources.
+            to star your favourites and add your own sources.
           </p>
         ) : (
           <AddSourceForm topicNames={ownTopicNames} />
         )}
 
         {topics.map((topic) => (
-          <TopicSources key={topic.name} topic={topic} />
+          <TopicSources key={topic.name} topic={topic} isGuest={isGuest} />
         ))}
       </div>
     </section>
   );
 }
 
-function TopicSources({ topic: { name, sources } }: { topic: SourceTopic }) {
+type TopicSourcesProps = { topic: SourceTopic; isGuest: boolean };
+
+function TopicSources({ topic: { name, sources }, isGuest }: TopicSourcesProps) {
   const followed = sources.filter((source) => source.isFollowed).length;
 
   return (
@@ -70,14 +74,14 @@ function TopicSources({ topic: { name, sources } }: { topic: SourceTopic }) {
 
       <ul className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-2">
         {sources.map((source) => (
-          <SourceCard key={source.feedUrl} source={source} />
+          <SourceCard key={source.feedUrl} source={source} isGuest={isGuest} />
         ))}
       </ul>
     </section>
   );
 }
 
-function SourceCard({ source }: { source: Source }) {
+function SourceCard({ source, isGuest }: { source: Source; isGuest: boolean }) {
   return (
     <li className="flex items-start gap-3 rounded-lg border border-border p-3 transition motion-safe:hover:-translate-y-0.5 hover:shadow-md sm:p-4">
       <SourceIcon name={source.name} className="h-8 w-8 rounded text-sm" />
@@ -97,7 +101,7 @@ function SourceCard({ source }: { source: Source }) {
         </p>
       </div>
 
-      {source.isFollowed && (
+      {source.isFollowed && !isGuest && (
         <StarButton
           feedUrl={source.feedUrl}
           name={source.name}

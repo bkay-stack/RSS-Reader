@@ -89,8 +89,8 @@ export default function SignInForm({
           className="rise-in mb-4 p-3 rounded-md bg-accent/10 border border-accent">
           <p className="text-xs text-text-primary">
             You already have an account for that Google email. You can sign in
-            to it now, but the sources and articles you saved as a guest
-            won&apos;t move over.
+            to it now, but the sources you picked as a guest won&apos;t move
+            over.
           </p>
           <button
             type="button"

@@ -25,6 +25,7 @@ export async function setFeedStarred(feedUrl: string, isStarred: boolean) {
     supabase.from("feeds").select("id").eq("feed_url", feedUrl).single(),
   ]);
   if (!user) return { error: "You're signed out." };
+  if (user.is_anonymous) return { error: "Sign up to star sources." };
   if (error) {
     console.error("source lookup failed:", error);
     return FAILED;

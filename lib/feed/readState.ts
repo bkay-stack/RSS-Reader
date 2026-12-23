@@ -59,6 +59,7 @@ export async function setItemSaved(itemId: string, isSaved: boolean) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "You're signed out." };
+  if (user.is_anonymous) return { error: "Sign up to save articles." };
 
   // Same row as the read mark. Columns left out here keep their value.
   const { error } = await supabase.from("user_item_state").upsert(

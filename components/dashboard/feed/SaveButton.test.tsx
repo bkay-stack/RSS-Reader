@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
+import { GuestProvider } from "@/components/shared/GuestProvider";
 import ArticlesPage from "./ArticlesPage";
 import type { ArticleItem } from "./FeedItem";
 import { setItemRead, setItemSaved } from "@/lib/feed/readState";
@@ -25,12 +26,14 @@ const article: ArticleItem = {
   isSaved: false,
 };
 
-function setup(items = [article]) {
+function setup(items = [article], isGuest = false) {
   const client = new QueryClient();
   client.setQueryData(["feed-items", "u1", "oldest"], items);
   render(
     <QueryClientProvider client={client}>
-      <ArticlesPage title="Saved" summary="" items={items} emptyState="Nothing saved" />
+      <GuestProvider isGuest={isGuest}>
+        <ArticlesPage title="Saved" summary="" items={items} emptyState="Nothing saved" />
+      </GuestProvider>
     </QueryClientProvider>,
   );
   return client;
@@ -96,4 +99,10 @@ test("every layout has the button", async () => {
 test("shows the empty message when nothing is saved", () => {
   setup([]);
   expect(screen.getByText("Nothing saved")).toBeInTheDocument();
+});
+
+test("guests see the article, without the button", () => {
+  setup([article], true);
+  expect(screen.getByRole("link", { name: /Grid tips/ })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
 });

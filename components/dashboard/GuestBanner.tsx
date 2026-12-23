@@ -24,8 +24,8 @@ export function GuestBanner({ pendingEmail }: { pendingEmail?: string }) {
       aria-label="Save your account"
       className="rise-in relative flex flex-wrap items-center justify-center gap-3 px-12 py-3 bg-accent-subtle border-b border-border text-sm text-center">
       <p className="text-text-secondary">
-        You&apos;re browsing as a guest. Sign up to keep your data and
-        read on any device.
+        You&apos;re browsing as a guest. Sign up to keep your data, save
+        articles and star your favourite sources.
       </p>
 
       {pendingEmail ? (

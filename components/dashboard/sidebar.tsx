@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Bookmark, FileText } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
+import { useIsGuest } from "@/components/shared/GuestProvider";
 import { formatCount } from "@/lib/formatCount";
 import { readScope, scopeHref } from "./feed/feedScope";
 import type { SidebarData } from "./getSidebarData";
@@ -22,6 +23,7 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
   const { categoryId, feedId } = isFeedPage
     ? readScope(Object.fromEntries(searchParams))
     : {};
+  const isGuest = useIsGuest();
   const topLinks = [
     {
       href: "/dashboard",
@@ -30,13 +32,18 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
       count: data.totalUnread,
       countLabel: "unread",
     },
-    {
-      href: "/dashboard/saved",
-      label: "Saved",
-      icon: Bookmark,
-      count: data.savedCount,
-      countLabel: "saved",
-    },
+    // Saving articles needs an account.
+    ...(isGuest
+      ? []
+      : [
+          {
+            href: "/dashboard/saved",
+            label: "Saved",
+            icon: Bookmark,
+            count: data.savedCount,
+            countLabel: "saved",
+          },
+        ]),
   ];
 
   return (

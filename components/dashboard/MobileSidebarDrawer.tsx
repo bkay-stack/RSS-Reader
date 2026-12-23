@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bookmark, Menu, X, FileText, Search } from "lucide-react";
 import Logo from "@/components/branding/logo";
 import { getCategoryDot } from "@/lib/getCategoryColor";
+import { useIsGuest } from "@/components/shared/GuestProvider";
 import { formatCount } from "@/lib/formatCount";
 import { navLinks } from "./navLinks";
 import type { SidebarData } from "./getSidebarData";
@@ -18,6 +19,7 @@ const otherPages = navLinks.filter(({ href }) => href !== "/dashboard");
 export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
   // A <dialog> closes on Escape and keeps the keyboard inside while it's open.
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const isGuest = useIsGuest();
 
   function openMenu() {
     dialogRef.current?.showModal();
@@ -76,20 +78,23 @@ export default function MobileSidebarDrawer({ data }: { data: SidebarData }) {
                 </span>
               </Link>
             </li>
-            <li>
-              <Link
-                href="/dashboard/saved"
-                onClick={closeMenu}
-                className={linkClass}>
-                <span className="flex items-center gap-2">
-                  <Bookmark size={16} />
-                  Saved
-                </span>
-                <span className="text-xs text-text-tertiary">
-                  {formatCount(data.savedCount)}
-                </span>
-              </Link>
-            </li>
+            {/* Saving articles needs an account. */}
+            {!isGuest && (
+              <li>
+                <Link
+                  href="/dashboard/saved"
+                  onClick={closeMenu}
+                  className={linkClass}>
+                  <span className="flex items-center gap-2">
+                    <Bookmark size={16} />
+                    Saved
+                  </span>
+                  <span className="text-xs text-text-tertiary">
+                    {formatCount(data.savedCount)}
+                  </span>
+                </Link>
+              </li>
+            )}
             <li>
               {/* The search page has its own search box on phones. */}
               <Link
