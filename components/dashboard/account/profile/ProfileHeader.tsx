@@ -1,9 +1,8 @@
-import Link from "next/link";
 import type { Account } from "@/lib/account/getAccount";
 import Avatar from "../Avatar";
 import PhotoButtons from "./PhotoButtons";
 
-// The user's photo (or initials), name and email.
+// The user's photo (or initials), name and email. Guests have no profile.
 export default function ProfileHeader({ account }: { account: Account }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm">
@@ -19,24 +18,13 @@ export default function ProfileHeader({ account }: { account: Account }) {
             {account.name}
           </h2>
 
-          {account.isGuest ? (
-            <p className="mt-1 text-xs text-text-secondary">
-              You&apos;re browsing as a guest.{" "}
-              <Link
-                href="/auth/sign-up"
-                className="font-medium text-accent hover:text-accent-hover">
-                Create an account
-              </Link>
-            </p>
-          ) : (
-            <p className="mt-1 truncate text-xs text-text-secondary">
-              {account.email}
-            </p>
-          )}
+          <p className="mt-1 truncate text-xs text-text-secondary">
+            {account.email}
+          </p>
         </div>
       </div>
 
-      {!account.isGuest && <PhotoButtons hasPhoto={account.photoUrl !== null} />}
+      <PhotoButtons hasPhoto={account.photoUrl !== null} />
     </section>
   );
 }

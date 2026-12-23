@@ -3,6 +3,7 @@ import PageHeader from "@/components/dashboard/account/PageHeader";
 import ProfileHeader from "@/components/dashboard/account/profile/ProfileHeader";
 import ProfileStats from "@/components/dashboard/account/profile/ProfileStats";
 import ProfileTopics from "@/components/dashboard/account/profile/ProfileTopics";
+import GuestNotice from "@/components/dashboard/account/settings/GuestNotice";
 import { getSidebarData } from "@/components/dashboard/getSidebarData";
 import { getAccount } from "@/lib/account/getAccount";
 import { getReadingStats } from "@/lib/account/getReadingStats";
@@ -28,9 +29,15 @@ export default async function ProfilePage() {
         backHref="/dashboard"
         backLabel="Back to dashboard"
       />
-      <ProfileHeader account={getAccount(user)} />
-      <ProfileStats stats={stats} />
-      <ProfileTopics topics={categories} />
+      {user.is_anonymous ? (
+        <GuestNotice text="Guests don't have a profile. Create an account to get one, and keep the sources you follow." />
+      ) : (
+        <>
+          <ProfileHeader account={getAccount(user)} />
+          <ProfileStats stats={stats} />
+          <ProfileTopics topics={categories} />
+        </>
+      )}
     </div>
   );
 }
