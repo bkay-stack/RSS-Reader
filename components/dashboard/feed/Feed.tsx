@@ -61,7 +61,10 @@ export default async function Feed({ scope }: { scope: ReadScope }) {
       loadedAt={loadedAt}
       emptyState={
         isEverything ? (
-          <EmptyFeed hasTopics={hasTopics} />
+          <EmptyFeed
+            hasTopics={hasTopics}
+            isGuest={user.is_anonymous === true}
+          />
         ) : (
           <EmptyState
             title="No articles here yet"

@@ -23,22 +23,27 @@ async function openMenu(account: Account) {
   );
 }
 
-test("members get a link to their profile", async () => {
+const menuLinks = () =>
+  screen
+    .getAllByRole("link")
+    .map((link) => [link.textContent, link.getAttribute("href")]);
+
+test("members get their profile, settings and log out", async () => {
   await openMenu(member);
 
-  expect(screen.getByRole("link", { name: "Profile" })).toHaveAttribute(
-    "href",
-    "/dashboard/profile",
-  );
+  expect(menuLinks()).toEqual([
+    ["Profile", "/dashboard/profile"],
+    ["Settings", "/dashboard/settings"],
+  ]);
+  expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
 });
 
-test("guests get sign-up instead of a profile, and can still log out", async () => {
+test("guests only get ways into an account", async () => {
   await openMenu(guest);
 
-  expect(screen.queryByRole("link", { name: "Profile" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute(
-    "href",
-    "/auth/sign-up",
-  );
-  expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+  expect(menuLinks()).toEqual([
+    ["Create account", "/auth/sign-up"],
+    ["Sign in", "/auth/sign-in"],
+  ]);
+  expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
 });

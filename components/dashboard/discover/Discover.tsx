@@ -27,11 +27,13 @@ export default function Discover({ topics, ownTopicNames, isGuest }: DiscoverPro
               : "Follow the sources you want in your feed, and star your favourites."}
           </p>
         </div>
-        <Link
-          href="/dashboard/settings/topics"
-          className="py-2 text-sm font-medium text-accent hover:underline">
-          Pick whole topics
-        </Link>
+        {!isGuest && (
+          <Link
+            href="/dashboard/settings/topics"
+            className="py-2 text-sm font-medium text-accent hover:underline">
+            Pick whole topics
+          </Link>
+        )}
       </header>
 
       <div className="stagger-in flex flex-col gap-8 p-3 sm:p-6">

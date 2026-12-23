@@ -28,7 +28,6 @@ import DigestSetting from "@/components/dashboard/account/settings/DigestSetting
 import SettingSwitch from "@/components/dashboard/account/settings/SettingSwitch";
 import SettingsSection from "@/components/dashboard/account/settings/SettingsSection";
 import SyncStatus from "@/components/dashboard/account/settings/SyncStatus";
-import { useIsGuest } from "@/components/shared/GuestProvider";
 import { useSettings } from "@/components/shared/SettingsProvider";
 import type { Settings } from "@/lib/settings";
 
@@ -187,7 +186,6 @@ export default function SettingsPage() {
   const mounted = useMounted();
 
   const { settings, updateSettings } = useSettings();
-  const isGuest = useIsGuest();
 
   const intervalLabels: Record<Settings["syncMinutes"], string> = {
     15: "Every 15 minutes while the app is open",
@@ -218,14 +216,12 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {!isGuest && (
-          <Link
-            href="/dashboard/profile"
-            aria-label="Profile"
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${btnPrimary}`}>
-            <UserRound className="h-4 w-4" />
-          </Link>
-        )}
+        <Link
+          href="/dashboard/profile"
+          aria-label="Profile"
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${btnPrimary}`}>
+          <UserRound className="h-4 w-4" />
+        </Link>
       </header>
 
       <SyncStatus />
