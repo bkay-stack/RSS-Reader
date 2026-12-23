@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { removePhoto, uploadPhoto } from "@/lib/account/savePhoto";
 import { PHOTO_TYPES } from "@/lib/account/shrinkPhoto";
 import FormMessage from "../settings/FormMessage";
+
+const SUCCESS_SHOWN_MS = 5000;
 
 export default function PhotoButtons({ hasPhoto }: { hasPhoto: boolean }) {
   const router = useRouter();
@@ -13,6 +15,13 @@ export default function PhotoButtons({ hasPhoto }: { hasPhoto: boolean }) {
   const [busy, setBusy] = useState<"upload" | "remove" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  // The success message goes away by itself. Errors stay until the next try.
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => setSuccess(null), SUCCESS_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [success]);
 
   async function save(
     kind: "upload" | "remove",
