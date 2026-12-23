@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSettings } from "@/components/shared/SettingsProvider";
-import { STARRED_COUNT_KEY } from "./starred/starredCount";
+import { NEW_STARRED_COUNT_KEY } from "./starred/starredCount";
 import { LAST_SYNC_KEY, syncFeeds } from "./syncFeeds";
 
 // While the app is open, checks the sources every so often (picked in Settings).
@@ -29,7 +29,7 @@ export default function AutoSync() {
     if (hasNew) {
       // The feed looks for new articles, and shows them in its pill.
       queryClient.invalidateQueries({ queryKey: ["new-items"] });
-      queryClient.invalidateQueries({ queryKey: STARRED_COUNT_KEY });
+      queryClient.invalidateQueries({ queryKey: NEW_STARRED_COUNT_KEY });
     }
     queryClient.invalidateQueries({ queryKey: LAST_SYNC_KEY });
     return result;

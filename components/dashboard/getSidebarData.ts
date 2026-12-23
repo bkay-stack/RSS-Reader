@@ -14,6 +14,7 @@ export type SidebarCategory = {
 export type SidebarData = {
   totalUnread: number;
   savedCount: number;
+  starredCount: number; // sources with a star
   categories: SidebarCategory[];
 };
 
@@ -30,12 +31,25 @@ async function getSavedCount(
   return count ?? 0;
 }
 
-// The user's categories, the feeds in each, their unread counts, and the saved count.
+// How many sources the user starred. The security rules only count their own.
+async function getStarredCount(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("user_feeds")
+    .select("id", { count: "exact", head: true })
+    .not("starred_at", "is", null);
+
+  if (error) console.error("starred count failed:", error);
+  return count ?? 0;
+}
+
+// The user's categories, the feeds in each, and the counts beside them.
 // cache() lets the layout and the page share one load per request.
 export const getSidebarData = cache(async (): Promise<SidebarData> => {
   const supabase = await createClient();
 
-  const [{ data, error }, unread, savedCount] = await Promise.all([
+  const [{ data, error }, unread, savedCount, starredCount] = await Promise.all([
     supabase
       .from("categories")
       .select("id, name, user_feeds ( feed_id, custom_title, feeds ( title ) )")
@@ -43,11 +57,12 @@ export const getSidebarData = cache(async (): Promise<SidebarData> => {
       .order("name"),
     getUnreadCounts(supabase),
     getSavedCount(supabase),
+    getStarredCount(supabase),
   ]);
 
   if (error) {
     console.error("sidebar data fetch failed:", error);
-    return { totalUnread: unread.total, savedCount, categories: [] };
+    return { totalUnread: unread.total, savedCount, starredCount, categories: [] };
   }
 
   const categories = data.map((category) => ({
@@ -69,5 +84,5 @@ export const getSidebarData = cache(async (): Promise<SidebarData> => {
       .sort((a, b) => a.name.localeCompare(b.name)),
   }));
 
-  return { totalUnread: unread.total, savedCount, categories };
+  return { totalUnread: unread.total, savedCount, starredCount, categories };
 });

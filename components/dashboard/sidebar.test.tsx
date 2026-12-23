@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 const data = {
   totalUnread: 3,
   savedCount: 0,
+  starredCount: 0,
   categories: [
     {
       id: DESIGN,

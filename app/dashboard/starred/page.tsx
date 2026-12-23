@@ -26,7 +26,7 @@ export default async function StarredPage() {
         emptyState={
           <EmptyState
             title="Nothing from starred sources yet"
-            text="Star the sources you don't want to miss. New articles from them show a number on the star at the top."
+            text="Star the sources you don't want to miss. The number on the star at the top turns blue when they have new articles."
             href="/dashboard/discover"
             linkLabel="Choose sources"
           />

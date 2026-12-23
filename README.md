@@ -21,7 +21,7 @@ It comes with 19 sources in five topics: Frontend, Design, Backend & DevOps, Gen
 - **Choose your sources.** Follow or unfollow single sources in Discover, or whole topics in Settings.
 - **Add your own.** Paste the address of any feed or blog in Discover, or import an OPML file from another reader. You can export your sources too. This needs an account.
 - **Keep track.** Opening an article marks it as read. You can also mark articles by hand, or all at once.
-- **Star your favourites.** The star at the top shows a number when a starred source has new articles.
+- **Star your favourites.** The star at the top shows how many sources you starred, and its number turns blue when they have new articles.
 - **Save for later.** Saved articles stay available even if you unfollow their source.
 - **Search.** Find articles by title or summary, with results as you type.
 - **See what's new.** While the app is open, it checks your sources every 15, 30 or 60 minutes, and a small button appears when new articles arrive.
