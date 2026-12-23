@@ -55,6 +55,7 @@ export function toArticleItem(row: ArticleRow, marks: ItemMarks): ArticleItem {
 type FeedItemsOptions = {
   ids?: string[]; // exactly these posts, for search
   scope?: ReadScope;
+  starredOnly?: boolean; // only sources the user starred
   offset?: number; // skip this many, for "load more"
 };
 
@@ -62,7 +63,7 @@ type FeedItemsOptions = {
 export async function getFeedItems(
   supabase: Awaited<ReturnType<typeof createClient>>,
   sort: SortOrder = "newest",
-  { ids, scope = {}, offset = 0 }: FeedItemsOptions = {},
+  { ids, scope = {}, starredOnly = false, offset = 0 }: FeedItemsOptions = {},
 ): Promise<ArticleItem[]> {
   let base = supabase.from("feed_items").select(
     `
@@ -88,6 +89,7 @@ export async function getFeedItems(
   );
 
   if (scope.feedId) base = base.eq("feed_id", scope.feedId);
+  if (starredOnly) base = base.not("feeds.user_feeds.starred_at", "is", null);
   if (scope.categoryId) {
     base = base.eq("feeds.user_feeds.category_id", scope.categoryId);
   }

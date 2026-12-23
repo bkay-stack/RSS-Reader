@@ -8,6 +8,7 @@ export type Source = {
   name: string;
   description: string;
   isFollowed: boolean;
+  isStarred: boolean;
 };
 
 export type SourceTopic = { name: string; sources: Source[] };
@@ -19,13 +20,13 @@ export async function getSources(
 ): Promise<SourceTopic[]> {
   const { data, error } = await supabase
     .from("feeds")
-    .select("feed_url, title, site_url, user_feeds ( id )")
+    .select("feed_url, title, site_url, user_feeds ( starred_at )")
     .order("title");
 
   if (error) throw new Error(`sources fetch failed: ${error.message}`);
 
-  const isFollowed = new Map(
-    data.map((feed) => [feed.feed_url, feed.user_feeds.length > 0]),
+  const follows = new Map(
+    data.map((feed) => [feed.feed_url, feed.user_feeds[0]]),
   );
 
   const builtInUrls = new Set(
@@ -40,19 +41,21 @@ export async function getSources(
       name: feed.title,
       description: feed.feed_url,
       isFollowed: true,
+      isStarred: Boolean(feed.user_feeds[0].starred_at),
     }));
 
   const topics = feedsData.categories.map((category) => ({
     name: category.name,
     sources: category.feeds
       // A source that isn't in the database yet can't be followed.
-      .filter((feed) => isFollowed.has(feed.feedUrl))
+      .filter((feed) => follows.has(feed.feedUrl))
       .map((feed) => ({
         feedUrl: feed.feedUrl,
         siteUrl: feed.siteUrl,
         name: feed.title,
         description: feed.description,
-        isFollowed: isFollowed.get(feed.feedUrl) ?? false,
+        isFollowed: Boolean(follows.get(feed.feedUrl)),
+        isStarred: Boolean(follows.get(feed.feedUrl)?.starred_at),
       })),
   }));
 

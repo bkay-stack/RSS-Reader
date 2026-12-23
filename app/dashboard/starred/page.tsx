@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+import EmptyState from "@/components/dashboard/EmptyState";
+import ArticlesPage from "@/components/dashboard/feed/ArticlesPage";
+import { getFeedItems } from "@/components/dashboard/feed/getFeedItems";
+import StarredVisit from "@/components/dashboard/starred/StarredVisit";
+import { requireUser } from "@/lib/supabase/requireUser";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Starred" };
+
+export default async function StarredPage() {
+  const supabase = await createClient();
+  // Check the user and load the articles at the same time.
+  const [items] = await Promise.all([
+    getFeedItems(supabase, "newest", { starredOnly: true }),
+    requireUser(),
+  ]);
+
+  return (
+    <>
+      <StarredVisit />
+      <ArticlesPage
+        title="Starred"
+        summary="The latest from your favourite sources"
+        items={items}
+        emptyState={
+          <EmptyState
+            title="Nothing from starred sources yet"
+            text="Star the sources you don't want to miss. New articles from them show a number on the star at the top."
+            href="/dashboard/discover"
+            linkLabel="Choose sources"
+          />
+        }
+      />
+    </>
+  );
+}

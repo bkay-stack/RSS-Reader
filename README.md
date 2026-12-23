@@ -21,6 +21,7 @@ It comes with 19 sources in five topics: Frontend, Design, Backend & DevOps, Gen
 - **Choose your sources.** Follow or unfollow single sources in Discover, or whole topics in Settings.
 - **Add your own.** Paste the address of any feed or blog in Discover, or import an OPML file from another reader. You can export your sources too. This needs an account.
 - **Keep track.** Opening an article marks it as read. You can also mark articles by hand, or all at once.
+- **Star your favourites.** The star at the top shows a number when a starred source has new articles.
 - **Save for later.** Saved articles stay available even if you unfollow their source.
 - **Search.** Find articles by title or summary, with results as you type.
 - **See what's new.** While the app is open, it checks your sources every 15, 30 or 60 minutes, and a small button appears when new articles arrive.
@@ -81,6 +82,8 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 | `NEXT_PUBLIC_SUPABASE_URL` | The address of your Supabase project |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The public key, safe to use in the browser |
 | `SUPABASE_SERVICE_ROLE_KEY` | Lets the server save articles. It skips every database rule, so keep it secret |
+| `RESEND_API_KEY`, `DIGEST_FROM`, `DIGEST_TEST_EMAIL`, `DIGEST_TEST_TO` | Optional. The [daily digest email](#daily-digest-email) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional. The [CAPTCHA](#captcha) |
 | `E2E_EMAIL`, `E2E_PASSWORD` | Optional. A test account for the end-to-end tests |
 
 Git ignores `.env` files. Never commit them.
@@ -152,6 +155,7 @@ docker compose --env-file .env.local up --build
 | `npm run dev` | Starts the app for development |
 | `npm run build` | Checks types and makes a production build |
 | `npm start` | Runs the production build |
+| `npm run send-digests` | Sends the daily digest emails that are due |
 | `npm run lint` | Checks code style and common mistakes |
 | `npm test` | Runs the unit and component tests |
 | `npx playwright test` | Runs the end-to-end tests in a real browser |
@@ -183,9 +187,35 @@ The live site runs on Netlify. To host your own copy:
 
 Every pull request is linted, tested and built, including the Docker image. The [feed job](.github/workflows/fetch-feeds.yml) is scheduled hourly, but GitHub can delay or skip runs, so new articles may take several hours to appear.
 
+### Daily digest email
+
+The feed job also sends each person who asked for it one email a day, through [Resend](https://resend.com). Without your own domain, Resend only delivers to the address of your Resend account, so the switch in Settings only shows for one test account.
+
+To try it on your computer, add these to `.env.local`, start the app, turn on **Daily digest email** in Settings, then run the command:
+
+```bash
+RESEND_API_KEY=your-resend-key
+DIGEST_TEST_EMAIL=the-email-you-sign-in-with
+DIGEST_TEST_TO=your-resend-account-email # only if it's a different address
+```
+
+```bash
+npx tsx --env-file=.env.local scripts/send-digests.ts --test
+```
+
+To switch it on for everyone, verify your domain in Resend. Then set `DIGEST_FROM`, such as `Frontpage <news@yourdomain.com>`, on your host and as a GitHub Actions secret, and add `RESEND_API_KEY` as a secret too.
+
+### CAPTCHA
+
+Guest accounts are free to make, so a bot could make thousands. To add a check with [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/), in this order:
+
+1. Create a Turnstile widget for your site's address, and for `localhost`.
+2. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` on your host, and deploy.
+3. Only then turn on CAPTCHA protection in Supabase, under Auth settings, with the widget's secret key. From then on, Supabase refuses every sign-in without a check.
+
 ## Not finished yet
 
-- There are no digest emails or alerts yet. The Digest page works in the app.
+- The daily digest email works, but only for a test account until the site has its own domain. See [Daily digest email](#daily-digest-email).
 - Search shows the 20 best matches. There is no "load more" there.
 - Guests who sign in with GitHub start with a new account, without what they saved as a guest.
 

@@ -47,7 +47,8 @@ export default function PrivacyPage() {
         <p>
           We use this information to sign you in, show your feed, remember what
           you read and saved, and keep the service working and secure. We email
-          you to confirm your address, reset your password or change your email.
+          you to confirm your address, reset your password or change your email,
+          and to send the daily digest if you turn it on.
           We don&apos;t sell your information or show ads.
         </p>
       </LegalSection>
@@ -84,6 +85,17 @@ export default function PrivacyPage() {
             <strong>Google and GitHub</strong> are involved only if you choose
             to sign in with them.
           </li>
+          <li>
+            <strong>Resend</strong> sends the daily digest, only if you turn it
+            on. It gets your email address and the articles in that email.
+          </li>
+          {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+            <li>
+              <strong>Cloudflare</strong> checks that you&apos;re human when
+              you sign in, sign up or try the app as a guest. It gets your IP
+              address and details about your browser.
+            </li>
+          )}
         </ul>
         <p>
           Our servers collect the articles, so publishers don&apos;t learn
