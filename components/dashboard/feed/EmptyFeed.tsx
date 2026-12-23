@@ -1,7 +1,21 @@
 import EmptyState from "@/components/dashboard/EmptyState";
 
+type EmptyFeedProps = { hasTopics: boolean; isGuest: boolean };
+
 // Shown instead of a blank page when the feed has no articles.
-export default function EmptyFeed({ hasTopics }: { hasTopics: boolean }) {
+export default function EmptyFeed({ hasTopics, isGuest }: EmptyFeedProps) {
+  // Guests can't open the topics page in Settings, but they can follow sources.
+  if (isGuest) {
+    return (
+      <EmptyState
+        title={hasTopics ? "No articles yet" : "Your feed is empty"}
+        text="Follow a few sources, and their articles will show up here."
+        href="/dashboard/discover"
+        linkLabel="Choose sources"
+      />
+    );
+  }
+
   return hasTopics ? (
     <EmptyState
       title="No articles yet"

@@ -2,12 +2,34 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { UserRound, UserRoundPlus, Settings, LogOut, ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  LogIn,
+  LogOut,
+  Settings,
+  UserRound,
+  UserRoundPlus,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "@/lib/account/getAccount";
 import Avatar from "./Avatar";
 
+// Guests only get ways into an account. Profile, settings and log out are for members.
+const guestLinks = [
+  { href: "/auth/sign-up", label: "Create account", icon: UserRoundPlus },
+  { href: "/auth/sign-in", label: "Sign in", icon: LogIn },
+];
+const memberLinks = [
+  { href: "/dashboard/profile", label: "Profile", icon: UserRound },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+];
+
+const linkClass =
+  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
 export default function AccountMenu({ account }: { account: Account }) {
+  const links = account.isGuest ? guestLinks : memberLinks;
+
   // In the browser this returns the same client every time.
   const supabase = createClient();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -112,35 +134,27 @@ export default function AccountMenu({ account }: { account: Account }) {
 
           {/* Menu actions */}
           <div className="space-y-1 py-2">
-            {/* Guests have no profile, so they get a way to sign up instead. */}
-            <Link
-              href={account.isGuest ? "/auth/sign-up" : "/dashboard/profile"}
-              onClick={closeMenu}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              {account.isGuest ? (
-                <UserRoundPlus className="h-4 w-4" />
-              ) : (
-                <UserRound className="h-4 w-4" />
-              )}
-              {account.isGuest ? "Create account" : "Profile"}
-            </Link>
+            {links.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={closeMenu}
+                className={linkClass}>
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            ))}
 
-            <Link
-              href="/dashboard/settings"
-              onClick={closeMenu}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-bg-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              <Settings className="h-4 w-4" />
-              Settings
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={isSigningOut}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-error transition-colors hover:bg-bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:cursor-not-allowed disabled:opacity-60">
-              <LogOut className="h-4 w-4" />
-              {isSigningOut ? "Logging out..." : "Log out"}
-            </button>
+            {!account.isGuest && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isSigningOut}
+                className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-error transition-colors hover:bg-bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:cursor-not-allowed disabled:opacity-60">
+                <LogOut className="h-4 w-4" />
+                {isSigningOut ? "Logging out..." : "Log out"}
+              </button>
+            )}
 
             {error && (
               <p role="alert" className="px-3 pt-1 text-xs text-error">
