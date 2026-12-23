@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import { GuestProvider } from "@/components/shared/GuestProvider";
 import DashboardSidebar from "./sidebar";
 
 const DESIGN = "11111111-1111-4111-8111-111111111111";
@@ -56,4 +57,15 @@ test.each([
   render(<DashboardSidebar data={data} />);
   expect(screen.getByRole("link", { name: /^Sidebar\.io/ })).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /^CSS-Tricks/ })).not.toBeInTheDocument();
+});
+
+test("guests don't get a Saved link", () => {
+  const { rerender } = render(<DashboardSidebar data={data} />);
+  expect(screen.getByRole("link", { name: /^Saved/ })).toBeInTheDocument();
+  rerender(
+    <GuestProvider isGuest>
+      <DashboardSidebar data={data} />
+    </GuestProvider>,
+  );
+  expect(screen.queryByRole("link", { name: /^Saved/ })).not.toBeInTheDocument();
 });

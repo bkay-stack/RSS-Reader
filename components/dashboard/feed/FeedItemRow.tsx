@@ -3,6 +3,7 @@
 import SaveButton from "./SaveButton";
 import { useItemMark } from "./useItemMark";
 import { setItemRead } from "@/lib/feed/readState";
+import { useIsGuest } from "@/components/shared/GuestProvider";
 import { useSettings } from "@/components/shared/SettingsProvider";
 import type { FeedView } from "./feedView";
 
@@ -36,7 +37,7 @@ const linkClasses: Record<FeedView, string> = {
   card: "items-start gap-2 sm:gap-3 py-3 sm:py-4",
 };
 
-// Wraps a feed item: the read/unread dot, the link, and the save button. The content comes in as children.
+// Wraps a feed item: the read/unread dot, the link, and the save button (not for guests). The content comes in as children.
 export default function FeedItemRow({
   itemId,
   title,
@@ -47,6 +48,7 @@ export default function FeedItemRow({
   children,
 }: FeedItemRowProps) {
   const { settings } = useSettings();
+  const isGuest = useIsGuest();
   const [shownIsRead, saveRead] = useItemMark({
     itemId,
     mark: "isRead",
@@ -93,13 +95,15 @@ export default function FeedItemRow({
         rel="noopener noreferrer"
         onClick={handleOpen}
         onAuxClick={handleOpen}
-        className={`flex flex-1 min-w-0 ${linkClasses[view]} ${
+        className={`flex flex-1 min-w-0 ${isGuest ? "pr-3 sm:pr-6" : ""} ${linkClasses[view]} ${
           shownIsRead ? "opacity-90" : ""
         }`}>
         {children}
       </a>
 
-      <SaveButton itemId={itemId} title={title} isSaved={isSaved} view={view} />
+      {!isGuest && (
+        <SaveButton itemId={itemId} title={title} isSaved={isSaved} view={view} />
+      )}
     </article>
   );
 }

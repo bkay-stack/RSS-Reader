@@ -21,11 +21,11 @@ It comes with 19 sources in five topics: Frontend, Design, Backend & DevOps, Gen
 - **Choose your sources.** Follow or unfollow single sources in Discover, or whole topics in Settings.
 - **Add your own.** Paste the address of any feed or blog in Discover, or import an OPML file from another reader. You can export your sources too. This needs an account.
 - **Keep track.** Opening an article marks it as read. You can also mark articles by hand, or all at once.
-- **Star your favourites.** The star at the top shows how many sources you starred, and its number turns blue when they have new articles.
-- **Save for later.** Saved articles stay available even if you unfollow their source.
+- **Star your favourites.** The star at the top shows how many sources you starred, and its number turns blue when they have new articles. This needs an account.
+- **Save for later.** Saved articles stay available even if you unfollow their source. This needs an account.
 - **Search.** Find articles by title or summary, with results as you type.
 - **See what's new.** While the app is open, it checks your sources every 15, 30 or 60 minutes, and a small button appears when new articles arrive.
-- **Try it first.** Guests can sign up later with email or Google and keep their sources and saved articles.
+- **Try it first.** Guests can sign up later with email or Google and keep the sources they follow.
 - **Read comfortably.** There are light and dark themes, an adjustable text size, optional summaries, optional marking as read while you scroll, a phone layout, and a notice when you go offline.
 
 You can sign up with email, Google or GitHub.
@@ -217,8 +217,8 @@ Guest accounts are free to make, so a bot could make thousands. To add a check w
 
 - The daily digest email works, but only for a test account until the site has its own domain. See [Daily digest email](#daily-digest-email).
 - Search shows the 20 best matches. There is no "load more" there.
-- Guests whose Google login already has an account can switch to it, but what they saved as a guest stays behind.
-- Guests who sign in with GitHub start with a new account, without what they saved as a guest.
+- Guests whose Google login already has an account can switch to it, but the sources they picked as a guest stay behind.
+- Guests who sign in with GitHub start with a new account, without the sources they picked as a guest.
 
 ## Credits
 
