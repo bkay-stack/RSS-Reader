@@ -4,6 +4,11 @@ import { NextResponse, type NextRequest } from "next/server";
 // Paths that need a session. Without one, they redirect home.
 const PROTECTED_PATHS = ["/dashboard", "/onboarding", "/auth/update-password"];
 
+// Links back from Google, GitHub and Supabase emails. They trade a one-time code
+// for a session, using a verifier cookie saved when sign-in started. Refreshing
+// an older session deletes that cookie, so these paths must skip the check.
+const CODE_EXCHANGE_PATHS = ["/auth/callback", "/auth/confirm"];
+
 // Supabase stores the session as `sb-<project-ref>-auth-token`, chunked into
 // `.0`/`.1` suffixes when it's large. We only check that one exists — parsing it
 // is Supabase's job, not ours.
@@ -27,6 +32,10 @@ function isProtectedPath(pathname: string): boolean {
 const SESSION_CHECK_TIMEOUT_MS = 3000;
 
 export async function updateSession(request: NextRequest) {
+  if (CODE_EXCHANGE_PATHS.includes(request.nextUrl.pathname)) {
+    return NextResponse.next({ request });
+  }
+
   // No cookie means definitely signed out — decide locally and skip the network
   // call entirely. This is most traffic on a cold visit.
   if (!hasAuthCookie(request)) {
