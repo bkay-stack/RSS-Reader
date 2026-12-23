@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Bookmark, ChevronDown, FileText } from "lucide-react";
+import { Bookmark, FileText } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import { formatCount } from "@/lib/formatCount";
@@ -39,22 +38,6 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
       countLabel: "saved",
     },
   ];
-
-  // Categories showing their feeds.
-  const [openIds, setOpenIds] = useState<Set<string>>(new Set());
-
-  // The arrow shows or hides a category's feeds.
-  function toggleCategory(id: string) {
-    setOpenIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
-  }
 
   return (
     <aside className="hidden md:flex flex-col h-full w-16 lg:w-sidebar border-r border-border bg-bg-secondary transition-all">
@@ -94,41 +77,29 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
         </p>
         <ul className="flex flex-col gap-1 mt-6 lg:mt-0">
           {data.categories.map((category) => {
-            const isOpen = openIds.has(category.id);
             const isActive = category.id === categoryId;
+            // A category shows its feeds while it, or one of them, is selected.
+            const isOpen = isActive || category.feeds.some((feed) => feed.id === feedId);
 
             return (
               <li key={category.id}>
-                <div className="flex items-center">
-                  <Link
-                    href={scopeHref({ categoryId: category.id })}
-                    aria-current={isActive ? "page" : undefined}
-                    aria-label={`${category.name}, ${category.unread} unread`}
-                    title={category.name}
-                    className={`min-w-0 flex-1 ${linkClass} ${isActive ? activeClass : idleClass}`}>
-                    <span className="flex items-center gap-2">
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${getCategoryDot(category.name)}`}
-                        aria-hidden="true"
-                      />
-                      <span className="hidden lg:inline text-left">{category.name}</span>
-                    </span>
-                    <span className="hidden lg:inline text-xs text-text-tertiary">
-                      {formatCount(category.unread)}
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => toggleCategory(category.id)}
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? "Hide" : "Show"} sources in ${category.name}`}
-                    className={`hidden shrink-0 cursor-pointer rounded p-2 lg:block ${idleClass}`}>
-                    <ChevronDown
+                <Link
+                  href={scopeHref({ categoryId: category.id })}
+                  aria-current={isActive ? "page" : undefined}
+                  aria-label={`${category.name}, ${category.unread} unread`}
+                  title={category.name}
+                  className={`${linkClass} ${isActive ? activeClass : idleClass}`}>
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${getCategoryDot(category.name)}`}
                       aria-hidden="true"
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                     />
-                  </button>
-                </div>
+                    <span className="hidden lg:inline text-left">{category.name}</span>
+                  </span>
+                  <span className="hidden lg:inline text-xs text-text-tertiary">
+                    {formatCount(category.unread)}
+                  </span>
+                </Link>
 
                 {/* Feeds in this category */}
 
