@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Bookmark, FileText } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Bookmark, ChevronDown, FileText } from "lucide-react";
 import { getCategoryDot } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import { formatCount } from "@/lib/formatCount";
+import { readScope, scopeHref } from "./feed/feedScope";
 import type { SidebarData } from "./getSidebarData";
 
 const linkClass =
@@ -17,6 +18,11 @@ const activeClass = "bg-accent-subtle text-accent";
 export default function DashboardSidebar({ data }: { data: SidebarData }) {
   // The link to the current page is highlighted.
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isFeedPage = pathname === "/dashboard";
+  const { categoryId, feedId } = isFeedPage
+    ? readScope(Object.fromEntries(searchParams))
+    : {};
   const topLinks = [
     {
       href: "/dashboard",
@@ -37,7 +43,7 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
   // Categories showing their feeds.
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
 
-  // Click a category to show or hide its feeds.
+  // The arrow shows or hides a category's feeds.
   function toggleCategory(id: string) {
     setOpenIds((prev) => {
       const next = new Set(prev);
@@ -55,7 +61,7 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
       <nav className="flex-1 min-h-0 overflow-y-auto p-2 lg:p-4">
         <ul className="flex flex-col gap-1">
           {topLinks.map(({ href, label, icon: Icon, count, countLabel }) => {
-            const isActive = pathname === href;
+            const isActive = pathname === href && !categoryId && !feedId;
 
             return (
               <li key={href}>
@@ -89,46 +95,64 @@ export default function DashboardSidebar({ data }: { data: SidebarData }) {
         <ul className="flex flex-col gap-1 mt-6 lg:mt-0">
           {data.categories.map((category) => {
             const isOpen = openIds.has(category.id);
+            const isActive = category.id === categoryId;
 
             return (
               <li key={category.id}>
-                <button
-                  type="button"
-                  onClick={() => toggleCategory(category.id)}
-                  aria-expanded={isOpen}
-                  aria-label={`${category.name}, ${category.unread} unread`}
-                  className={`w-full ${linkClass} ${idleClass}`}>
-                  <span className="flex items-center gap-2">
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${getCategoryDot(category.name)}`}
+                <div className="flex items-center">
+                  <Link
+                    href={scopeHref({ categoryId: category.id })}
+                    aria-current={isActive ? "page" : undefined}
+                    aria-label={`${category.name}, ${category.unread} unread`}
+                    title={category.name}
+                    className={`min-w-0 flex-1 ${linkClass} ${isActive ? activeClass : idleClass}`}>
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${getCategoryDot(category.name)}`}
+                        aria-hidden="true"
+                      />
+                      <span className="hidden lg:inline text-left">{category.name}</span>
+                    </span>
+                    <span className="hidden lg:inline text-xs text-text-tertiary">
+                      {formatCount(category.unread)}
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => toggleCategory(category.id)}
+                    aria-expanded={isOpen}
+                    aria-label={`${isOpen ? "Hide" : "Show"} sources in ${category.name}`}
+                    className={`hidden shrink-0 cursor-pointer rounded p-2 lg:block ${idleClass}`}>
+                    <ChevronDown
                       aria-hidden="true"
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                     />
-                    <span className="hidden lg:inline text-left">{category.name}</span>
-                  </span>
-                  <span className="hidden lg:inline text-xs text-text-tertiary">
-                    {formatCount(category.unread)}
-                  </span>
-                </button>
+                  </button>
+                </div>
 
                 {/* Feeds in this category */}
 
                 {isOpen && (
                   <ul className="rise-in hidden lg:flex flex-col gap-0.5 mt-1 ml-3">
                     {category.feeds.map((feed) => (
-                      <li
-                        key={feed.id}
-                        className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs text-text-secondary">
-                        <span className="flex items-center gap-2 min-w-0">
-                          {/* Letter icon, same colors as the article list */}
-                          <SourceIcon
-                            name={feed.name}
-                            className="w-4 h-4 rounded-sm text-[10px]"
-                          />
-                          <span className="truncate">{feed.name}</span>
-                        </span>
-                        <span className="text-text-tertiary shrink-0">
-                          {formatCount(feed.unread)}
-                        </span>
+                      <li key={feed.id}>
+                        <Link
+                          href={scopeHref({ feedId: feed.id })}
+                          aria-current={feed.id === feedId ? "page" : undefined}
+                          aria-label={`${feed.name}, ${feed.unread} unread`}
+                          className={`flex items-center justify-between gap-2 rounded px-3 py-1.5 text-xs transition-colors ${feed.id === feedId ? activeClass : idleClass}`}>
+                          <span className="flex items-center gap-2 min-w-0">
+                            {/* Letter icon, same colors as the article list */}
+                            <SourceIcon
+                              name={feed.name}
+                              className="w-4 h-4 rounded-sm text-[10px]"
+                            />
+                            <span className="truncate">{feed.name}</span>
+                          </span>
+                          <span className="text-text-tertiary shrink-0">
+                            {formatCount(feed.unread)}
+                          </span>
+                        </Link>
                       </li>
                     ))}
                   </ul>

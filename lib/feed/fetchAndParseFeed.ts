@@ -14,6 +14,27 @@ export type FeedFetchResult = {
   error: string | null;
 };
 
+// The feed's articles, without those that have no id or a repeated id (they can't be saved).
+export function parseItems(
+  xml: string,
+  format: "rss" | "atom" | "rdf",
+  source: FeedSourceMeta,
+): ParsedArticle[] {
+  const parsed =
+    format === "atom"
+      ? parseAtomFeed(xml, source)
+      : format === "rdf"
+        ? parseRDFFeed(xml, source)
+        : parseRSSFeed(xml, source);
+
+  const seen = new Set<string>();
+  return parsed.filter((item) => {
+    if (!item.id || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
 export async function fetchAndParseFeed(
   feedUrl: string,
   source: FeedSourceMeta,
@@ -30,20 +51,7 @@ export async function fetchAndParseFeed(
       };
     }
 
-    const parsed =
-      format === "atom"
-        ? parseAtomFeed(xml, source)
-        : format === "rdf"
-          ? parseRDFFeed(xml, source)
-          : parseRSSFeed(xml, source);
-
-    // Skip items with no id or a repeated id (they can't be saved).
-    const seen = new Set<string>();
-    const items = parsed.filter((item) => {
-      if (!item.id || seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
+    const items = parseItems(xml, format, source);
 
     // No items means something's wrong, so report it.
     if (items.length === 0) {

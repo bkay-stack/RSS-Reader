@@ -7,8 +7,11 @@ import type { SortOrder } from "./getFeedItems";
 
 import ViewButton from "./ViewButton";
 import type { FeedView } from "./feedView";
+import type { ReadScope } from "@/lib/feed/readState";
 
 type FeedHeaderProps = {
+  title: string;
+  scope: ReadScope; // what "mark all read" covers
   unreadCount: number;
   sort: SortOrder;
   onSortChange: (sort: SortOrder) => void;
@@ -19,6 +22,8 @@ type FeedHeaderProps = {
 };
 
 export default function FeedHeader({
+  title,
+  scope,
   unreadCount,
   sort,
   onSortChange,
@@ -32,7 +37,7 @@ export default function FeedHeader({
       {/* Title — the count goes under it on phones, so both fit */}
       <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2 min-w-0">
         <h1 className="text-lg sm:text-xl font-semibold text-text-primary truncate">
-          All Items
+          {title}
         </h1>
         <span className="text-xs sm:text-sm text-text-secondary shrink-0">
           {unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}
@@ -85,6 +90,7 @@ export default function FeedHeader({
         {/* Mark all — kept, tighter padding on mobile */}
         <MarkAllReadButton
           unreadCount={unreadCount}
+          scope={scope}
           onMarkAllRead={onMarkAllRead}
         />
       </div>

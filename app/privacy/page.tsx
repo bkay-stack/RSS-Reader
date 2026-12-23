@@ -63,9 +63,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies and browser storage">
         <p>
-          We use cookies only to sign you in and keep you signed in. Your light
-          or dark theme and text size choices are saved in your browser. We
-          don&apos;t use advertising or analytics cookies.
+          We use cookies to sign you in, keep you signed in and remember your
+          reading and sync choices. Your light or dark theme and text size are
+          saved in your browser too. We don&apos;t use advertising or analytics
+          cookies.
         </p>
       </LegalSection>
 

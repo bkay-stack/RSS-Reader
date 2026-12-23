@@ -3,6 +3,7 @@
 import SaveButton from "./SaveButton";
 import { useItemMark } from "./useItemMark";
 import { setItemRead } from "@/lib/feed/readState";
+import { useSettings } from "@/components/shared/SettingsProvider";
 import type { FeedView } from "./feedView";
 
 type FeedItemRowProps = {
@@ -45,6 +46,7 @@ export default function FeedItemRow({
   view,
   children,
 }: FeedItemRowProps) {
+  const { settings } = useSettings();
   const [shownIsRead, saveRead] = useItemMark({
     itemId,
     mark: "isRead",
@@ -55,13 +57,18 @@ export default function FeedItemRow({
   // Opening the article (click or middle-click) marks it read.
   function handleOpen(e: React.MouseEvent) {
     if (e.button > 1) return; // ignore right-click
-    if (!shownIsRead) saveRead(true);
+    if (shownIsRead) return;
+    saveRead(true);
+    // In this tab, the page closes before that save finishes, so send one that survives.
+    if (!settings.openInNewTab) {
+      navigator.sendBeacon("/api/read", JSON.stringify({ itemIds: [itemId] }));
+    }
   }
 
   const toggleLabel = shownIsRead ? "Mark as unread" : "Mark as read";
 
   return (
-    <article className={articleClasses[view]}>
+    <article data-item-id={itemId} className={articleClasses[view]}>
       {/* Zone 1: the dot is a button that flips read/unread.
           On phones, before: adds invisible space beside it to tap. */}
       <button
@@ -82,7 +89,7 @@ export default function FeedItemRow({
       {/* Zones 2 + 3: the link, very slightly dimmed once read */}
       <a
         href={url}
-        target="_blank"
+        target={settings.openInNewTab ? "_blank" : undefined}
         rel="noopener noreferrer"
         onClick={handleOpen}
         onAuxClick={handleOpen}

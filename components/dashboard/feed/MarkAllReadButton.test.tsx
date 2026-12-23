@@ -33,7 +33,7 @@ test("does nothing if you cancel", async () => {
 test("marks everything read", async () => {
   vi.mocked(markAllRead).mockResolvedValue({ error: null });
   await clickAndAnswer(true);
-  expect(markAllRead).toHaveBeenCalledWith(true, undefined);
+  expect(markAllRead).toHaveBeenCalledWith(true, {});
   expect(await screen.findByText("All items marked as read.")).toBeInTheDocument();
 });
 

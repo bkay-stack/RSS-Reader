@@ -16,15 +16,16 @@ It comes with 19 sources in five topics: Frontend, Design, Backend & DevOps, Gen
 
 ## What you can do
 
-- **Read one feed.** See the newest articles from every source you follow, as a list, or as cards or compact rows on larger screens.
+- **Read one feed.** See the newest articles from every source you follow, as a list, or as cards or compact rows on larger screens. Open one topic or source to read only that.
 - **Catch up quickly.** The Digest shows up to four articles per topic from the last 24 hours or 7 days.
 - **Choose your sources.** Follow or unfollow single sources in Discover, or whole topics in Settings.
+- **Add your own.** Paste the address of any feed or blog in Discover, or import an OPML file from another reader. You can export your sources too. This needs an account.
 - **Keep track.** Opening an article marks it as read. You can also mark articles by hand, or all at once.
 - **Save for later.** Saved articles stay available even if you unfollow their source.
 - **Search.** Find articles by title or summary, with results as you type.
-- **See what's new.** A small button appears when new articles arrive.
+- **See what's new.** While the app is open, it checks your sources every 15, 30 or 60 minutes, and a small button appears when new articles arrive.
 - **Try it first.** Guests can sign up later with email or Google and keep their sources and saved articles.
-- **Read comfortably.** There are light and dark themes, an adjustable text size, a phone layout, and a notice when you go offline.
+- **Read comfortably.** There are light and dark themes, an adjustable text size, optional summaries, optional marking as read while you scroll, a phone layout, and a notice when you go offline.
 
 You can sign up with email, Google or GitHub.
 
@@ -184,12 +185,9 @@ Every pull request is linted, tested and built, including the Docker image. The 
 
 ## Not finished yet
 
-- You can only follow the built-in sources. Adding your own feed address and importing or exporting OPML aren't available.
-- Some Settings options are placeholders and don't change anything: reading switches, Cloud sync, sync interval, offline cache, and digest notifications.
-- The feed shows the 24 newest or oldest articles, and search shows the 20 best matches. There is no "load more".
-- The list, card or compact choice resets when you reload the page.
+- There are no digest emails or alerts yet. The Digest page works in the app.
+- Search shows the 20 best matches. There is no "load more" there.
 - Guests who sign in with GitHub start with a new account, without what they saved as a guest.
-- The Privacy and Terms pages aren't published, so those links show a "not found" page.
 
 ## Credits
 

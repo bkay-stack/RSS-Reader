@@ -12,7 +12,7 @@ export function useRefreshFeeds(onNewItems: () => Promise<void>) {
   }
 
   return useMutation({
-    mutationFn: refreshFeeds,
+    mutationFn: () => refreshFeeds(),
     onSuccess: handleSuccess,
   });
 }
