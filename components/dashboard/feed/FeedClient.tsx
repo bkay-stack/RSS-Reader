@@ -6,15 +6,24 @@ import { LoaderCircle } from "lucide-react";
 
 import FeedHeader from "./FeedHeader";
 import FeedList from "./FeedList";
+import LoadMoreButton from "./LoadMoreButton";
 import NewItemsPill from "./NewItemsPill";
+import { feedListKey } from "./feedCache";
+import { getScopeKey } from "./feedScope";
+import { fetchFeedItems } from "./fetchFeedItems";
 import { useIsInView } from "./useIsInView";
+import { useMoreItems } from "./useMoreItems";
 import { useNewItems } from "./useNewItems";
+import { useReadOnScroll } from "./useReadOnScroll";
+import { useSettings } from "@/components/shared/SettingsProvider";
+import type { ReadScope } from "@/lib/feed/readState";
 import type { ArticleItem } from "./FeedItem";
 import type { SortOrder } from "./getFeedItems";
-import type { FeedView } from "./feedView";
 
 type FeedClientProps = {
   userId: string;
+  title: string;
+  scope: ReadScope; // one topic, one source, or everything
   initialItems: ArticleItem[];
   unreadCount: number;
   lastVisit: string | null; // when the user last opened the feed
@@ -23,22 +32,10 @@ type FeedClientProps = {
   children?: ReactNode;
 };
 
-async function fetchFeedItems(sort: SortOrder): Promise<ArticleItem[]> {
-  const response = await fetch(`/api/feed-items?sort=${sort}`, {
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to load feed items");
-  }
-
-  const payload: { items: ArticleItem[] } = await response.json();
-
-  return payload.items;
-}
-
 export default function FeedClient({
   userId,
+  title,
+  scope,
   initialItems,
   unreadCount,
   lastVisit,
@@ -47,8 +44,8 @@ export default function FeedClient({
   children,
 }: FeedClientProps) {
   const [sort, setSort] = useState<SortOrder>("newest");
-  // const [sort, setSort] = useState<SortOrder>("newest");
-  const [view, setView] = useState<FeedView>("list");
+  const { settings, updateSettings } = useSettings();
+  const { view } = settings;
 
   // Mark all read: show every article as read right away, while the server saves it.
   const [allRead, setAllRead] = useOptimistic(false);
@@ -57,6 +54,7 @@ export default function FeedClient({
   const { ref: topRef, isInView: isAtTop } = useIsInView();
 
   const feed = useNewItems({
+    scope,
     initialItems,
     lastVisit,
     loadedAt,
@@ -69,28 +67,37 @@ export default function FeedClient({
   }
 
   // The server page already sends the newest articles, so only "oldest" is fetched here.
+  const oldestKey = feedListKey(getScopeKey(scope), userId, "oldest");
   const { data, isFetching, isError } = useQuery({
-    queryKey: ["feed-items", userId, sort],
-    queryFn: () => fetchFeedItems(sort),
+    queryKey: oldestKey,
+    queryFn: () => fetchFeedItems({ sort: "oldest", scope }),
     enabled: sort === "oldest",
     staleTime: 30_000,
     placeholderData: initialItems,
   });
 
-  const loadedItems = sort === "newest" ? feed.items : (data ?? []);
+  const { items: loadedItems, ...more } = useMoreItems({
+    listKey: sort === "newest" ? feed.listKey : oldestKey,
+    firstItems: sort === "newest" ? feed.items : (data ?? []),
+    loadPage: (offset) => fetchFeedItems({ sort, scope, offset }),
+  });
   const items = allRead
     ? loadedItems.map((item) => ({ ...item, isRead: true }))
     : loadedItems;
+
+  const listRef = useReadOnScroll(items, settings.readOnScroll);
 
   return (
     <section className="mx-auto flex w-full flex-1 flex-col">
       <div ref={topRef}>
         <FeedHeader
+          title={title}
+          scope={scope}
           unreadCount={unreadCount}
           sort={sort}
           onSortChange={setSort}
           view={view}
-          onViewChange={setView}
+          onViewChange={(next) => updateSettings({ view: next })}
           onMarkAllRead={() => setAllRead(true)}
           onNewItems={feed.checkAndShow}
         />
@@ -131,7 +138,16 @@ export default function FeedClient({
       {items.length === 0 ? (
         emptyState
       ) : (
-        <FeedList items={items} view={view} />
+        <div ref={listRef}>
+          <FeedList items={items} view={view} />
+          {more.hasMore && (
+            <LoadMoreButton
+              onClick={more.loadMore}
+              isLoading={more.isLoadingMore}
+              isError={more.isMoreError}
+            />
+          )}
+        </div>
       )}
     </section>
   );

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import feedsData from "@/data/sample-feeds.json";
 import { createClient } from "@/lib/supabase/server";
+import { followFeed } from "./followFeed";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -18,7 +19,8 @@ export async function setFeedFollowed(feedUrl: string, isFollowed: boolean) {
   const topic = feedsData.categories.find((category) =>
     category.feeds.some((feed) => feed.feedUrl === feedUrl),
   );
-  if (!input.success || !topic) return { error: "Unknown source." };
+  // Sources the user added themselves aren't in our list, but can be unfollowed.
+  if (!input.success || (isFollowed && !topic)) return { error: "Unknown source." };
 
   const supabase = await createClient();
   // Check the user and find the source at the same time.
@@ -38,44 +40,14 @@ export async function setFeedFollowed(feedUrl: string, isFollowed: boolean) {
     return FAILED;
   }
 
-  const saved = isFollowed
-    ? await follow(supabase, user.id, feed.id, topic.name)
+  const saved = topic && isFollowed
+    ? await followFeed(supabase, user.id, feed.id, topic.name)
     : await unfollow(supabase, user.id, feed.id);
   if (!saved) return FAILED;
 
   // The sidebar, feed and digest depend on the sources.
   revalidatePath("/dashboard", "layout");
   return { error: null };
-}
-
-// Adds the source under its topic, and creates the topic if it's missing.
-async function follow(
-  supabase: Supabase,
-  userId: string,
-  feedId: string,
-  topicName: string,
-): Promise<boolean> {
-  const { data: category, error: categoryError } = await supabase
-    .from("categories")
-    .upsert(
-      { user_id: userId, name: topicName },
-      { onConflict: "user_id,name" },
-    )
-    .select("id")
-    .single();
-
-  if (categoryError) {
-    console.error("topic upsert failed:", categoryError);
-    return false;
-  }
-
-  const { error } = await supabase.from("user_feeds").upsert(
-    { user_id: userId, feed_id: feedId, category_id: category.id },
-    { onConflict: "user_id,feed_id" },
-  );
-
-  if (error) console.error("follow failed:", error);
-  return !error;
 }
 
 // Removes the source, and its topic if that was the last source in it.

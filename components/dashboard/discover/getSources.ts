@@ -1,4 +1,5 @@
 import feedsData from "@/data/sample-feeds.json";
+import { sanitizeUrl } from "@/lib/sanitizeUrl";
 import type { createClient } from "@/lib/supabase/server";
 
 export type Source = {
@@ -18,7 +19,8 @@ export async function getSources(
 ): Promise<SourceTopic[]> {
   const { data, error } = await supabase
     .from("feeds")
-    .select("feed_url, user_feeds ( id )");
+    .select("feed_url, title, site_url, user_feeds ( id )")
+    .order("title");
 
   if (error) throw new Error(`sources fetch failed: ${error.message}`);
 
@@ -26,7 +28,21 @@ export async function getSources(
     data.map((feed) => [feed.feed_url, feed.user_feeds.length > 0]),
   );
 
-  return feedsData.categories.map((category) => ({
+  const builtInUrls = new Set(
+    feedsData.categories.flatMap((c) => c.feeds.map((feed) => feed.feedUrl)),
+  );
+  // Sources the user added by address.
+  const ownSources = data
+    .filter((feed) => !builtInUrls.has(feed.feed_url) && feed.user_feeds.length > 0)
+    .map((feed) => ({
+      feedUrl: feed.feed_url,
+      siteUrl: sanitizeUrl(feed.site_url),
+      name: feed.title,
+      description: feed.feed_url,
+      isFollowed: true,
+    }));
+
+  const topics = feedsData.categories.map((category) => ({
     name: category.name,
     sources: category.feeds
       // A source that isn't in the database yet can't be followed.
@@ -39,4 +55,8 @@ export async function getSources(
         isFollowed: isFollowed.get(feed.feedUrl) ?? false,
       })),
   }));
+
+  return ownSources.length > 0
+    ? [{ name: "Added by you", sources: ownSources }, ...topics]
+    : topics;
 }

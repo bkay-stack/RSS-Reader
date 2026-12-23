@@ -1,7 +1,10 @@
+"use client";
+
 import { formatRelativeTime } from "@/lib/formatRelativeTime";
 import { getCategoryColor } from "@/lib/getCategoryColor";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import FeedItemRow from "./FeedItemRow";
+import { useSettings } from "@/components/shared/SettingsProvider";
 import type { FeedView } from "./feedView";
 
 export type ArticleItem = {
@@ -26,6 +29,8 @@ export type FeedItemProps = {
 };
 
 export default function FeedItem({ item, view }: FeedItemProps) {
+  const { settings } = useSettings();
+
   // Compact is a different structure, so it gets its own branch.
   if (view === "compact") {
     return (
@@ -89,12 +94,14 @@ export default function FeedItem({ item, view }: FeedItemProps) {
           }`}>
           {item.title}
         </h3>
-        <p
-          className={`text-sm text-text-secondary ${
-            isCard ? "line-clamp-3" : "line-clamp-1 sm:line-clamp-2"
-          }`}>
-          {item.excerpt}
-        </p>
+        {settings.showExcerpts && (
+          <p
+            className={`text-sm text-text-secondary ${
+              isCard ? "line-clamp-3" : "line-clamp-1 sm:line-clamp-2"
+            }`}>
+            {item.excerpt}
+          </p>
+        )}
         <span
           className={`inline-block w-fit text-xs font-medium px-2 py-1 rounded ${getCategoryColor(item.category)}`}>
           {item.category}

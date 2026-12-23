@@ -2,18 +2,19 @@
 
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { reloadCachedFeeds, setCachedMarks } from "./feedCache";
+import { setCachedMarks } from "./feedCache";
+import { getScopeKey } from "./feedScope";
 import { markAllRead, type ReadScope } from "@/lib/feed/readState";
 
 type MarkAllReadButtonProps = {
   unreadCount: number;
-  scope?: ReadScope; // leave out for "everything"
+  scope?: ReadScope; // one topic or source; leave out for "everything"
   onMarkAllRead?: () => void; // runs right away, before the save finishes
 };
 
 export default function MarkAllReadButton({
   unreadCount,
-  scope,
+  scope = {},
   onMarkAllRead,
 }: MarkAllReadButtonProps) {
   const queryClient = useQueryClient();
@@ -32,9 +33,13 @@ export default function MarkAllReadButton({
         const result = await markAllRead(true, scope);
         setError(result.error);
         if (result.error) return;
-        // With a scope, only some articles changed, so load the list again.
-        if (scope) reloadCachedFeeds(queryClient);
-        else setCachedMarks(queryClient, { isRead: true });
+        const scopeKey = getScopeKey(scope);
+        setCachedMarks(
+          queryClient,
+          { isRead: true },
+          // One topic or source: the other lists load again when they're opened.
+          scopeKey === "all" ? {} : { scopeKey },
+        );
         // Screen readers hear that it worked.
         setStatus("All items marked as read.");
       } catch {

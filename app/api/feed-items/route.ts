@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { readScope } from "@/components/dashboard/feed/feedScope";
 import { getFeedItems } from "@/components/dashboard/feed/getFeedItems";
 
 export async function GET(request: Request) {
-  const param = new URL(request.url).searchParams.get("sort");
-  const sort = param === "oldest" ? "oldest" : "newest";
+  const params = Object.fromEntries(new URL(request.url).searchParams);
+  const sort = params.sort === "oldest" ? "oldest" : "newest";
+  const scope = readScope(params);
+  // Not a whole number: start from the first article.
+  const offset = /^\d{1,6}$/.test(params.offset) ? Number(params.offset) : 0;
 
   const supabase = await createClient();
 
@@ -12,7 +16,7 @@ export async function GET(request: Request) {
     // Check the user and load the posts at the same time.
     const [{ data }, items] = await Promise.all([
       supabase.auth.getUser(),
-      getFeedItems(supabase, sort),
+      getFeedItems(supabase, sort, { scope, offset }),
     ]);
 
     if (!data.user) {

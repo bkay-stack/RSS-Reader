@@ -191,3 +191,22 @@ function mapRSSItem(item: RawRSSItem, source: FeedSourceMeta): ParsedArticle {
     isSaved: false,
   };
 }
+
+// The feed's own name and website. Either can be missing.
+export function parseFeedInfo(xml: string): { title: string; siteUrl: string } {
+  const parsed = parser.parse(xml);
+  const channel =
+    parsed?.rss?.channel ?? parsed?.["rdf:RDF"]?.channel ?? parsed?.feed ?? {};
+
+  // Links are text in RSS, and attributes in Atom. RSS feeds often have both.
+  const links = [channel.link].flat();
+  const link =
+    links.find((l) => typeof l === "string") ??
+    links.find((l) => l?.["@_href"] && (l["@_rel"] ?? "alternate") === "alternate")
+      ?.["@_href"];
+
+  return {
+    title: truncate(cleanPlainText(extractText([channel.title].flat()[0])), 200),
+    siteUrl: sanitizeUrl(link),
+  };
+}

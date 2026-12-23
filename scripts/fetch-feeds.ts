@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
+import { claimFeedsToFetch } from "../lib/feed/claimFeedsToFetch";
 import { fetchAllFeeds } from "../lib/feed/fetchAllFeeds";
+import { getFeedIdsToUpdate } from "../lib/feed/getFeedIdsToUpdate";
 import { storeFeedItems } from "../lib/feed/storeFeedItems";
 
 const supabase = createClient(
@@ -9,7 +11,16 @@ const supabase = createClient(
 
 async function run() {
   console.log("fetching feeds...");
-  const results = await fetchAllFeeds(supabase);
+  // Also records when each feed was checked, which Settings shows.
+  const feedIds = await claimFeedsToFetch(
+    supabase,
+    await getFeedIdsToUpdate(supabase),
+  );
+  if (feedIds.length === 0) {
+    console.log("every feed was just refreshed");
+    return;
+  }
+  const results = await fetchAllFeeds(supabase, feedIds);
 
   const totalItems = results.reduce((sum, r) => sum + r.items.length, 0);
   console.log(`fetched ${totalItems} items across ${results.length} feeds`);

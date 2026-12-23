@@ -22,7 +22,7 @@ export function useItemMark({ itemId, mark, value, save }: ItemMarkOptions) {
       setShown(next);
       try {
         const { error } = await save(itemId, next);
-        if (!error) setCachedMarks(queryClient, { [mark]: next }, itemId);
+        if (!error) setCachedMarks(queryClient, { [mark]: next }, { itemIds: [itemId] });
       } catch (error) {
         console.error(`Couldn't save the ${mark} mark:`, error);
       }

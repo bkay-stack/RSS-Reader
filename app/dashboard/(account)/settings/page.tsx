@@ -10,15 +10,11 @@ import {
   BookOpen,
   ChevronRight,
   Clock3,
-  Cloud,
-  Database,
   FolderCog,
   Import,
   LockKeyhole,
   LogOut,
-  Mail,
   Moon,
-  RefreshCw,
   Rss,
   Settings2,
   ShieldCheck,
@@ -28,8 +24,9 @@ import {
 import Link from "next/link";
 import { logout } from "@/app/auth/actions";
 import FontSizeSetting from "@/components/dashboard/account/settings/FontSizeSetting";
-
-type SyncInterval = "15" | "30" | "60" | "manual";
+import SyncStatus from "@/components/dashboard/account/settings/SyncStatus";
+import { useSettings } from "@/components/shared/SettingsProvider";
+import type { Settings } from "@/lib/settings";
 
 type SettingsSectionProps = {
   title: string;
@@ -48,8 +45,7 @@ type SettingRowProps = {
   icon: ReactNode;
   title: string;
   description: string;
-  href?: string; // makes the row a link
-  trailing?: ReactNode;
+  href: string;
 };
 
 /* ---------- Shared styles (colors read CSS variables directly) ---------- */
@@ -127,12 +123,11 @@ function SettingRow({
   title,
   description,
   href,
-  trailing,
 }: SettingRowProps) {
   const rowClass = `group flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-bg-secondary ${focusRing}`;
 
-  const content = (
-    <>
+  return (
+    <Link href={href} className={rowClass}>
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-bg-tertiary text-text-secondary">
           {icon}
@@ -144,24 +139,8 @@ function SettingRow({
         </div>
       </div>
 
-      {trailing ?? (
-        <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary transition-transform duration-200 group-hover:translate-x-1" />
-      )}
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link href={href} className={rowClass}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <button type="button" className={rowClass}>
-      {content}
-    </button>
+      <ChevronRight className="h-5 w-5 shrink-0 text-text-tertiary transition-transform duration-200 group-hover:translate-x-1" />
+    </Link>
   );
 }
 
@@ -266,32 +245,13 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
 
-  const [markAsRead, setMarkAsRead] = useState(true);
-  const [showExcerpts, setShowExcerpts] = useState(true);
-  const [openInNewTab, setOpenInNewTab] = useState(true);
+  const { settings, updateSettings } = useSettings();
 
-  const [syncInterval, setSyncInterval] = useState<SyncInterval>("30");
-
-  const [dailyDigest, setDailyDigest] = useState(true);
-  const [breakingUpdates, setBreakingUpdates] = useState(false);
-  const [digestTime, setDigestTime] = useState("08:30");
-
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [cacheCleared, setCacheCleared] = useState(false);
-
-  function handleSync() {
-    setIsSyncing(true);
-
-    window.setTimeout(() => {
-      setIsSyncing(false);
-    }, 900);
-  }
-
-  const intervalLabels: Record<SyncInterval, string> = {
-    "15": "Every 15 minutes",
-    "30": "Every 30 minutes",
-    "60": "Every 1 hour",
-    manual: "Manual only",
+  const intervalLabels: Record<Settings["syncMinutes"], string> = {
+    15: "Every 15 minutes while the app is open",
+    30: "Every 30 minutes while the app is open",
+    60: "Every hour while the app is open",
+    0: "Only when you press Sync or refresh",
   };
 
   return (
@@ -324,35 +284,7 @@ export default function SettingsPage() {
         </Link>
       </header>
 
-      {/* Sync status */}
-      <section
-        className={`${cardStyles} flex items-center justify-between gap-3 p-4`}>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent">
-            <Cloud className="h-5 w-5" />
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-text-primary">
-              Cloud sync
-            </p>
-            <p className="text-xs text-text-secondary">
-              Sync status will appear here
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleSync}
-          disabled={isSyncing}
-          className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold ${btnPrimary}`}>
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`}
-          />
-          {isSyncing ? "Syncing..." : "Sync"}
-        </button>
-      </section>
+      <SyncStatus />
 
       {/* 1. Reading Experience */}
       <SettingsSection
@@ -406,8 +338,8 @@ export default function SettingsPage() {
         <SettingSwitch
           title="Mark as read on scroll"
           description="Automatically mark articles as read when scrolling past them"
-          checked={markAsRead}
-          onChange={setMarkAsRead}
+          checked={settings.readOnScroll}
+          onChange={(readOnScroll) => updateSettings({ readOnScroll })}
         />
 
         <Divider />
@@ -415,8 +347,8 @@ export default function SettingsPage() {
         <SettingSwitch
           title="Show article excerpts"
           description="Include content previews in the article list"
-          checked={showExcerpts}
-          onChange={setShowExcerpts}
+          checked={settings.showExcerpts}
+          onChange={(showExcerpts) => updateSettings({ showExcerpts })}
         />
 
         <Divider />
@@ -424,8 +356,8 @@ export default function SettingsPage() {
         <SettingSwitch
           title="Open original link in new tab"
           description="Open external articles in a separate browser tab"
-          checked={openInNewTab}
-          onChange={setOpenInNewTab}
+          checked={settings.openInNewTab}
+          onChange={(openInNewTab) => updateSettings({ openInNewTab })}
         />
       </SettingsSection>
 
@@ -448,25 +380,27 @@ export default function SettingsPage() {
 
             <div>
               <p className="text-sm font-medium text-text-primary">
-                Sync & Polling Interval
+                Check for new articles
               </p>
               <p className="text-xs text-text-secondary">
-                {intervalLabels[syncInterval]}
+                {intervalLabels[settings.syncMinutes]}
               </p>
             </div>
           </div>
 
           <select
-            value={syncInterval}
+            value={settings.syncMinutes}
             onChange={(event) =>
-              setSyncInterval(event.target.value as SyncInterval)
+              updateSettings({
+                syncMinutes: Number(event.target.value) as Settings["syncMinutes"],
+              })
             }
-            aria-label="Sync polling interval"
+            aria-label="Check for new articles"
             className={`max-w-32 cursor-pointer rounded-lg px-2 py-2 text-xs font-medium ${btnSecondary}`}>
             <option value="15">15 minutes</option>
             <option value="30">30 minutes</option>
             <option value="60">1 hour</option>
-            <option value="manual">Manual</option>
+            <option value="0">Manual</option>
           </select>
         </div>
 
@@ -476,80 +410,12 @@ export default function SettingsPage() {
           icon={<Import className="h-4 w-4" />}
           title="OPML Import / Export"
           description="Import or back up your feed subscriptions"
+          href="/dashboard/settings/sources"
         />
 
-        <Divider />
-
-        <div className="flex items-center justify-between gap-3 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-bg-tertiary text-text-secondary">
-              <Database className="h-4 w-4" />
-            </div>
-
-            <div>
-              <p className="text-sm font-medium text-text-primary">
-                Offline Reading Cache
-              </p>
-              <p className="text-xs text-text-secondary">
-                {cacheCleared
-                  ? "Cache status unavailable"
-                  : "Local storage usage"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setCacheCleared(true)}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${btnSecondary}`}>
-            Clear cache
-          </button>
-        </div>
       </SettingsSection>
 
-      {/* 3. Notifications & Digest */}
-      <SettingsSection
-        title="Notifications & Digest"
-        icon={<Mail className="h-4 w-4" />}>
-        <SettingSwitch
-          title="Daily Digest Notification"
-          description="Receive a daily summary of new articles"
-          checked={dailyDigest}
-          onChange={setDailyDigest}
-        />
-
-        <Divider />
-
-        <div className="flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-text-primary">
-              Digest delivery time
-            </p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Choose when you receive your daily digest
-            </p>
-          </div>
-
-          <input
-            type="time"
-            value={digestTime}
-            onChange={(event) => setDigestTime(event.target.value)}
-            aria-label="Digest delivery time"
-            className={`rounded-lg px-2 py-2 text-sm ${btnSecondary}`}
-          />
-        </div>
-
-        <Divider />
-
-        <SettingSwitch
-          title="Breaking Updates from Starred Feeds"
-          description="Receive alerts from your favorite feeds"
-          checked={breakingUpdates}
-          onChange={setBreakingUpdates}
-        />
-      </SettingsSection>
-
-      {/* 4. Account & Security */}
+      {/* 3. Account & Security */}
       <SettingsSection
         title="Account & Security"
         icon={<ShieldCheck className="h-4 w-4" />}>

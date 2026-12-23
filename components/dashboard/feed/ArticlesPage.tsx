@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import FeedList from "./FeedList";
 import FeedViewToggle from "./FeedViewToggle";
 import type { ArticleItem } from "./FeedItem";
-import type { FeedView } from "./feedView";
+import { useSettings } from "@/components/shared/SettingsProvider";
 
 type ArticlesPageProps = {
   title: string;
@@ -21,7 +21,8 @@ export default function ArticlesPage({
   items,
   emptyState,
 }: ArticlesPageProps) {
-  const [view, setView] = useState<FeedView>("list");
+  const { settings, updateSettings } = useSettings();
+  const { view } = settings;
 
   return (
     <section className="w-full">
@@ -36,7 +37,7 @@ export default function ArticlesPage({
           </span>
         </div>
 
-        <FeedViewToggle view={view} onViewChange={setView} />
+        <FeedViewToggle view={view} onViewChange={(next) => updateSettings({ view: next })} />
       </header>
 
       {items.length === 0 ? emptyState : <FeedList items={items} view={view} />}

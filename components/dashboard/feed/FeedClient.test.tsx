@@ -47,6 +47,8 @@ function setup(first = [article("1"), article("2")]) {
       <main>
         <FeedClient
           userId="u1"
+          title="All Items"
+          scope={{}}
           initialItems={items}
           unreadCount={2}
           lastVisit={LAST_VISIT}
@@ -277,4 +279,25 @@ test("hides the pill at the top, where the new articles are already in view", ()
   expect(screen.getByRole("button", { name: "2 new articles" })).toBeInTheDocument();
   scrollTo("top");
   expect(screen.queryByText(/new article/)).not.toBeInTheDocument();
+});
+
+test("load more adds the next page, without repeats, and stops at the end", async () => {
+  const firstPage = Array.from({ length: 24 }, (_, i) => article(`n${i}`));
+  const fetchPage = vi.fn(async (url: string) => {
+    void url;
+    return Response.json({ items: [article("n23"), article("older")] });
+  });
+  vi.stubGlobal("fetch", fetchPage);
+  setup(firstPage);
+
+  await userEvent.click(screen.getByRole("button", { name: "Load more" }));
+  expect(await screen.findByText("Article older")).toBeInTheDocument();
+  expect(fetchPage.mock.calls[0][0]).toContain("offset=24");
+  expect(screen.getAllByRole("article")).toHaveLength(25);
+  expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+});
+
+test("a short list has no load more button", () => {
+  setup();
+  expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
 });

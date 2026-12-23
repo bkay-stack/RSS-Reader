@@ -1,10 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeUrl } from "@/lib/sanitizeUrl";
 import type { ArticleItem } from "./FeedItem";
+import type { ReadScope } from "@/lib/feed/readState";
 import type { ItemMarks } from "./feedCache";
+import { PAGE_SIZE } from "./pageSize";
 
-// How many posts the dashboard shows (newest first). Nothing else is hidden or deleted.
-const FEED_LIMIT = 24;
 export type SortOrder = "newest" | "oldest";
 
 export function unwrap<T>(value: T | T[] | null | undefined): T | undefined {
@@ -52,13 +52,19 @@ export function toArticleItem(row: ArticleRow, marks: ItemMarks): ArticleItem {
   };
 }
 
+type FeedItemsOptions = {
+  ids?: string[]; // exactly these posts, for search
+  scope?: ReadScope;
+  offset?: number; // skip this many, for "load more"
+};
+
 // The database's security rules only return the signed-in user's own feeds.
 export async function getFeedItems(
   supabase: Awaited<ReturnType<typeof createClient>>,
   sort: SortOrder = "newest",
-  options: { ids?: string[] } = {},
+  { ids, scope = {}, offset = 0 }: FeedItemsOptions = {},
 ): Promise<ArticleItem[]> {
-  const base = supabase.from("feed_items").select(
+  let base = supabase.from("feed_items").select(
     `
       id,
       title,
@@ -81,15 +87,20 @@ export async function getFeedItems(
     `,
   );
 
-  const { data, error } = options.ids
-    ? await base.in("id", options.ids) // search: exactly these posts
+  if (scope.feedId) base = base.eq("feed_id", scope.feedId);
+  if (scope.categoryId) {
+    base = base.eq("feeds.user_feeds.category_id", scope.categoryId);
+  }
+
+  const { data, error } = ids
+    ? await base.in("id", ids)
     : await base
         .order("published_at", {
           ascending: sort === "oldest",
           nullsFirst: false,
         })
         .order("id", { ascending: sort === "oldest" })
-        .limit(FEED_LIMIT);
+        .range(offset, offset + PAGE_SIZE - 1);
 
   if (error) {
     throw new Error(`feed items fetch failed: ${error.message}`);

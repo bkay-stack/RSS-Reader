@@ -14,7 +14,11 @@ function toFeedId(row: UserFeedRow) {
   return row.feed_id;
 }
 
-export async function refreshFeeds(): Promise<RefreshResult> {
+// Checks the user's feeds, except those somebody checked in the last `minutes`.
+export async function refreshFeeds(minutes = 1): Promise<RefreshResult> {
+  // Anyone can call a server action, so keep the number in range.
+  const cooldownMinutes = Math.min(Math.max(Number(minutes) || 1, 1), 60);
+
   // 1. Who is calling?
   const supabase = await createClient();
   const {
@@ -37,7 +41,7 @@ export async function refreshFeeds(): Promise<RefreshResult> {
   // 3. Fetch and save
   try {
     const admin = createAdminClient();
-    const feedIds = await claimFeedsToFetch(admin, rows.map(toFeedId));
+    const feedIds = await claimFeedsToFetch(admin, rows.map(toFeedId), cooldownMinutes);
     if (feedIds.length === 0) return { newCount: 0 };
 
     const results = await fetchAllFeeds(supabase, feedIds);

@@ -3,8 +3,10 @@
 import { startTransition, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
-import { reloadCachedFeeds } from "./feedCache";
+import { feedListKey, reloadCachedFeeds } from "./feedCache";
+import { getScopeKey } from "./feedScope";
 import { getNewItems, loadNewItems, recordVisit } from "@/lib/feed/lastVisit";
+import type { ReadScope } from "@/lib/feed/readState";
 import type { ArticleItem } from "./FeedItem";
 
 // How often to check for articles that arrive while the page is open.
@@ -19,6 +21,7 @@ const MAX_LOADING_MS = 8000;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 type NewItemsOptions = {
+  scope: ReadScope; // one topic, one source, or everything
   initialItems: ArticleItem[]; // the newest articles, from the server
   lastVisit: string | null; // when the user last opened the feed
   loadedAt: string; // when the server built initialItems
@@ -27,12 +30,14 @@ type NewItemsOptions = {
 
 // Finds new articles, and holds them back until the user asks for them.
 export function useNewItems({
+  scope,
   initialItems,
   lastVisit,
   loadedAt,
   isListTopVisible,
 }: NewItemsOptions) {
   const queryClient = useQueryClient();
+  const scopeKey = getScopeKey(scope);
   // The list on screen. Only the user changes it, by asking for new articles.
   const [shown, setShown] = useState<{ key: string | number; items: ArticleItem[] }>(
     { key: loadedAt, items: initialItems },
@@ -50,16 +55,17 @@ export function useNewItems({
   // Articles that arrived after the server built its list, or an empty list.
   // Hidden tabs wait, and check when the user comes back.
   const { data: arrived, refetch: checkNow } = useQuery({
-    queryKey: ["new-items", loadedAt],
-    queryFn: () => getNewItems(loadedAt),
+    queryKey: ["new-items", scopeKey, loadedAt],
+    queryFn: () => getNewItems(loadedAt, scope),
     initialData: [],
     staleTime: CHECK_EVERY_MS,
     refetchInterval: CHECK_EVERY_MS,
   });
 
   // Kept in the cache too, so read and saved marks reach it (see feedCache).
+  const listKey = feedListKey(scopeKey, "shown", shown.key);
   const { data: shownItems = shown.items } = useQuery({
-    queryKey: ["feed-items", "shown", shown.key],
+    queryKey: listKey,
     queryFn: skipToken,
     initialData: shown.items,
   });
@@ -117,6 +123,7 @@ export function useNewItems({
 
   return {
     items,
+    listKey,
     // No pill while its articles are loading.
     newItems: isLoadingNew ? [] : [...heldBack, ...newInList],
     isLoadingNew,

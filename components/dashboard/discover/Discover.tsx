@@ -1,11 +1,18 @@
 import Link from "next/link";
 import SourceIcon from "@/components/dashboard/SourceIcon";
 import { getCategoryDot } from "@/lib/getCategoryColor";
+import AddSourceForm from "./AddSourceForm";
 import FollowButton from "./FollowButton";
 import type { Source, SourceTopic } from "./getSources";
 
-// Every source in our list, to follow or unfollow one at a time.
-export default function Discover({ topics }: { topics: SourceTopic[] }) {
+type DiscoverProps = {
+  topics: SourceTopic[];
+  ownTopicNames: string[]; // the topics to offer for a new source
+  isGuest: boolean;
+};
+
+// Every source in our list, to follow or unfollow one at a time, and a way to add others.
+export default function Discover({ topics, ownTopicNames, isGuest }: DiscoverProps) {
   return (
     <section className="w-full">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 sm:px-6 py-3 sm:py-4">
@@ -25,6 +32,17 @@ export default function Discover({ topics }: { topics: SourceTopic[] }) {
       </header>
 
       <div className="stagger-in flex flex-col gap-8 p-3 sm:p-6">
+        {isGuest ? (
+          <p className="text-sm text-text-secondary">
+            <Link href="/auth/sign-up" className="font-medium text-accent hover:underline">
+              Create an account
+            </Link>{" "}
+            to add your own sources.
+          </p>
+        ) : (
+          <AddSourceForm topicNames={ownTopicNames} />
+        )}
+
         {topics.map((topic) => (
           <TopicSources key={topic.name} topic={topic} />
         ))}
@@ -73,7 +91,7 @@ function SourceCard({ source }: { source: Source }) {
             {source.name}
           </a>
         </h3>
-        <p className="mt-1 line-clamp-2 text-sm text-text-secondary">
+        <p className="mt-1 line-clamp-2 break-words text-sm text-text-secondary">
           {source.description}
         </p>
       </div>

@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { saveItemsRead } from "@/lib/feed/saveItemsRead";
 
 // Anyone can call a server action, so check the input first.
 const itemSchema = z.object({ itemId: z.uuid(), isRead: z.boolean() });
@@ -37,6 +38,13 @@ export async function setItemRead(itemId: string, isRead: boolean) {
   // Redraw the page with what's now in the database.
   refresh();
   return { error: null };
+}
+
+// Mark several articles read at once, for "mark as read on scroll".
+export async function setItemsRead(itemIds: string[]) {
+  const result = await saveItemsRead(itemIds);
+  if (!result.error) refresh();
+  return result;
 }
 
 const saveSchema = z.object({ itemId: z.uuid(), isSaved: z.boolean() });
