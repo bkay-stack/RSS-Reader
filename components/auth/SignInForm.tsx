@@ -14,7 +14,16 @@ import {
   signInWithGithub,
 } from "@/lib/supabase/auth.service";
 
-export default function SignInForm({ linkError }: { linkError?: string }) {
+type SignInFormProps = {
+  linkError?: string;
+  // A guest chose a Google account that already has its own account here.
+  accountExists?: boolean;
+};
+
+export default function SignInForm({
+  linkError,
+  accountExists = false,
+}: SignInFormProps) {
   const router = useRouter();
   const [isRedirecting, startRedirect] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
@@ -49,7 +58,8 @@ export default function SignInForm({ linkError }: { linkError?: string }) {
 
   const handleGoogle = async () => {
     setAuthError(null);
-    const { error } = await signInWithGoogle();
+    // They've read the notice, so sign in to that account and leave guest mode.
+    const { error } = await signInWithGoogle({ leaveGuest: accountExists });
     if (error) setAuthError(error);
   };
 
@@ -71,6 +81,25 @@ export default function SignInForm({ linkError }: { linkError?: string }) {
           articles.
         </p>
       </div>
+
+      {/* Guest whose Google account is already in use */}
+      {accountExists && (
+        <div
+          role="status"
+          className="rise-in mb-4 p-3 rounded-md bg-accent/10 border border-accent">
+          <p className="text-xs text-text-primary">
+            You already have an account for that Google email. You can sign in
+            to it now, but the sources and articles you saved as a guest
+            won&apos;t move over.
+          </p>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            className="mt-3 w-full flex items-center justify-center gap-2 border border-border rounded-md bg-bg-primary py-2.5 text-sm text-text-primary hover:bg-bg-tertiary transition-colors cursor-pointer">
+            Sign in to my account <FcGoogle size={15} />
+          </button>
+        </div>
+      )}
 
       {/* Auth error */}
       {authError && (
