@@ -5,13 +5,18 @@ on:
     - cron: "17 * * * *" # every hour at :17 (:00 is GitHub's busiest minute)
   workflow_dispatch: # adds a "Run workflow" button for testing
 
+# The job only reads the repo, so give it read-only access.
+permissions:
+  contents: read
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 10 # a stuck run fails instead of hanging for hours
+    # Pinned to exact commits: this job holds the Supabase admin key, and a tag can be moved.
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
